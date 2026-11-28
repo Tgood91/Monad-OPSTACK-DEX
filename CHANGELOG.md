@@ -3,6 +3,17 @@
 One short entry per merged pull request, newest first. Each says **what** changed
 and **the logic behind it**. Full detail, tests and caveats are on the linked PR.
 
+## A real `/healthz` for Render's health check
+
+- `GET /healthz` now answers with JSON instead of the front page: `200` with `{ ok: true, checks: { server, site },
+  uptimeSeconds, commit, time }` when the process is serving and `dist/index.html` exists; `503` when the built site
+  is missing. `Cache-Control: no-store`. New module `server/healthz.js`, tests in `test/healthz.test.js`.
+- Before this, `/healthz` fell through to the SPA fallback and always returned the 35 KB front page with `200`, so
+  Render's health check (`healthCheckPath: /healthz`) could never fail, even with a broken server.
+- It checks only this process, not Uniswap, Zerion or the RPCs: an upstream outage must not make Render restart a
+  healthy server. Key status stays on `/api/health`. It returns no secrets or key values.
+- Registered before the SPA fallback and outside the `/api` rate limiter, so Render's probes are never throttled.
+
 
 
 ## Bushido-Trades: the ETH signal job now takes $0.10 to $10
