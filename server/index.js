@@ -15,6 +15,7 @@ import {
   cdpNetworkForChain,
 } from "./coinbase.js";
 import { startStream, getLiveTick, streamStatus } from "./stream.js";
+import { createHealthz } from "./healthz.js";
 import {
   NEAR_CHAINS,
   bridgeTokens,
@@ -134,6 +135,9 @@ function serverKeys() {
 app.get("/api/health", (req, res) => {
   res.json({ ok: true, coinbase: cdpConfigured(), agent: agent.kind, keys: serverKeys(), disabled: disabledSources(), stream: streamStatus(), proxy: proxyInfo(req, app.get("trust proxy")), time: new Date().toISOString() });
 });
+
+// Real liveness/readiness for Render's health check (registered before the SPA fallback, outside /api limits).
+app.get("/healthz", createHealthz({ distDir: path.join(__dirname, "..", "dist") }));
 
 // Bridge source health: cached probe round (1-USDC quotes, read-only).
 // ?refresh=1 forces a fresh round.

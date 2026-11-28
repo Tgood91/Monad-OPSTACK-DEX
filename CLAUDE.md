@@ -25,8 +25,9 @@ npm run verify:chains                   # read-only check of src/dex/chains.js a
 
 - **New files are not formatted unless added to the `format` and `format:check` lists in `package.json`.** Add them.
 - CI (GitHub Actions): Node 20, `npm ci`, `npm test`, `npm run build`. A green check must be for the final commit.
-- Status page: `GET /api/health` (JSON: which keys are set, sources off, the faucet, and a `proxy` section). `/healthz`
-  is not a real endpoint; it just returns the front page.
+- Status page: `GET /api/health` (JSON: which keys are set, sources off, the faucet, and a `proxy` section).
+  `GET /healthz` is Render's health check: `200` when the server is up and `dist/` is built, `503` otherwise; it never
+  calls upstream APIs (`server/healthz.js`).
 
 ## How the owner works
 
