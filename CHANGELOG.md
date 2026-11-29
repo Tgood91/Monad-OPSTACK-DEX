@@ -3,6 +3,22 @@
 One short entry per merged pull request, newest first. Each says **what** changed
 and **the logic behind it**. Full detail, tests and caveats are on the linked PR.
 
+## One URL: the Bushido sites under bushido-dapp.onrender.com
+
+- The dApp server now proxies the other Render sites under path prefixes: `/dojo/` (Dojo hub), `/meta/` (badge and
+  Torii metadata), `/faucet/runes/` (Runes PoW faucet, including its WebSockets), `/faucet/solving/` (solving
+  faucet API), `/solving/` and `/future/` (bushido-future). New module `server/site-proxy.js` (Node built-ins only),
+  tests in `test/site-proxy.test.js`. The Base Sepolia PoW faucet stays on its own URL (owner's choice).
+- Asked for by the owner: one address for every site, with no domain to buy.
+- Sites with absolute paths (the PoW faucet's `/api`, `/ws`, `/js`; bushido-future's `/assets`) get their HTML,
+  JS, CSS and JSON rewritten to carry the prefix. A referer-based fallback catches root paths built at run time.
+  Redirects are rewritten, `/dojo` redirects to `/dojo/` so relative links resolve, and a sleeping upstream gives a
+  502 with a retry hint.
+- Mounted before `express.json()` so request bodies stream through untouched, and outside the `/api` rate limiter.
+- All proxied sites now share the dApp's origin (and its browser storage). They are all the owner's own sites.
+- Not verified: a full PoW mining session through the proxy (the faucet's captcha stops automated tests; the
+  WebSocket pass-through is covered by a unit test with a fake upstream). The original onrender.com URLs keep working.
+
 ## A real `/healthz` for Render's health check
 
 - `GET /healthz` now answers with JSON instead of the front page: `200` with `{ ok: true, checks: { server, site },

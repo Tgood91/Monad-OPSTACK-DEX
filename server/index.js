@@ -16,6 +16,7 @@ import {
 } from "./coinbase.js";
 import { startStream, getLiveTick, streamStatus } from "./stream.js";
 import { createHealthz } from "./healthz.js";
+import { siteProxy, refererFallback, proxyUpgrade } from "./site-proxy.js";
 import {
   NEAR_CHAINS,
   bridgeTokens,
@@ -96,6 +97,10 @@ const TRUST_PROXY = process.env.TRUST_PROXY?.trim();
 if (TRUST_PROXY) {
   app.set("trust proxy", /^\d+$/.test(TRUST_PROXY) ? Number(TRUST_PROXY) : TRUST_PROXY);
 }
+
+// One URL for the Bushido sites: /dojo, /meta, /faucet/runes, /faucet/solving, /solving, /future (server/site-proxy.js).
+// Before express.json() so proxied request bodies stream through untouched.
+app.use(siteProxy());
 
 app.use(express.json({ limit: "64kb" }));
 app.use(
@@ -697,6 +702,8 @@ app.get("/api/tokens/chains", (_req, res) => {
 const distDir = path.join(__dirname, "..", "dist");
 if (fs.existsSync(distDir)) {
   app.use(express.static(distDir));
+  // root paths requested by a proxied page (e.g. /assets/... from /future/) go back to that site
+  app.use(refererFallback());
   app.get("/{*splat}", (_req, res) => res.sendFile(path.join(distDir, "index.html")));
 }
 
@@ -709,11 +716,13 @@ if (!process.env.VERCEL) {
   // live price stream (Coinbase Advanced Trade WS; REST fallback)
   startStream((process.env.WS_PRODUCTS || "BTC-USD,ETH-USD").split(","));
 
-  app.listen(PORT, () => {
+  const server = app.listen(PORT, () => {
     console.log(`DEX server on :${PORT} | coinbase=${cdpConfigured() ? "keyed" : "NO KEY"}`);
     // Fill the market-regime cache (GeckoTerminal, Coinbase) in the background so the first visitor does not wait.
     getMarket().catch(() => {});
   });
+  // WebSockets for proxied sites (the Runes PoW faucet mines over /faucet/runes/ws/...)
+  server.on("upgrade", proxyUpgrade());
 }
 
 export default app;
