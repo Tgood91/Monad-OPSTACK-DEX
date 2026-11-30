@@ -56,7 +56,7 @@ const POOLS = {
 // Public RPCs for quote view-calls (keyless)
 const RPCS = {
   1: ["https://ethereum-rpc.publicnode.com", "https://eth.llamarpc.com"],
-  8453: ["https://mainnet.base.org", "https://base.drpc.org"],
+  8453: ["https://mainnet.base.org", "https://base.drpc.org", "https://base-rpc.publicnode.com", "https://base-mainnet.public.blastapi.io", "https://base.api.pocket.network", "https://base-pokt.nodies.app"],
   10: ["https://optimism-rpc.publicnode.com", "https://mainnet.optimism.io"],
   42161: ["https://arbitrum-rpc.publicnode.com", "https://arb1.arbitrum.io/rpc"],
   43114: ["https://avalanche-c-chain-rpc.publicnode.com", "https://api.avax.network/ext/bc/C/rpc"],

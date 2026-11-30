@@ -3,6 +3,20 @@
 One short entry per merged pull request, newest first. Each says **what** changed
 and **the logic behind it**. Full detail, tests and caveats are on the linked PR.
 
+## More Base RPCs to fall back on
+
+- Base now has five browser RPCs (`src/dex/chains.js`, `src/bridge.js`): added `base-rpc.publicnode.com` and
+  `base-mainnet.public.blastapi.io` after `mainnet.base.org`, `base.api.pocket.network` and `base.drpc.org`.
+  The server lists (`server/x402-local.js` settler reads, `server/stargate.js` quote calls) get those plus
+  `base-pokt.nodies.app`.
+- Why: `mainnet.base.org` cuts callers off at 25 requests per second; more fallbacks mean fewer failed reads.
+- Each was checked on 2026-11-30 with `eth_blockNumber` and a CORS preflight from this site's origin.
+  `base-pokt.nodies.app` sends no CORS header, so it is server-only. Left out of the owner's list: `base.llamarpc.com`
+  (525), `developer-access-mainnet.base.org` (no answer), `base.meowrpc.com` (no `eth_call`), `1rpc.io/base` and
+  `base.api.onfinality.io/public` (need a key / rate-limited).
+- Not verified: a real browser session on the live site using the new RPCs (only the list order changed; the
+  fallback code is unchanged).
+
 ## One URL: the Bushido sites under bushido-dapp.onrender.com
 
 - The dApp server now proxies the other Render sites under path prefixes: `/dojo/` (Dojo hub), `/meta/` (badge and
