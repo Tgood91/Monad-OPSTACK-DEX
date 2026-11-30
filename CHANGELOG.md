@@ -3,6 +3,18 @@
 One short entry per merged pull request, newest first. Each says **what** changed
 and **the logic behind it**. Full detail, tests and caveats are on the linked PR.
 
+## Gas estimate from our RPCs, not the wallet's
+
+- Swaps and approvals now estimate gas on our public RPC (with 20% headroom) and hand the wallet a ready
+  `gasLimit` (`publicGasLimit` in `src/simulate.js`, `gasLimitFor` in `src/utils/web3.js`, used in `src/main.js`
+  and `approveToken`). If our RPC cannot answer, the wallet estimates as before.
+- Why: the owner's Velora and KyberSwap swaps on Base failed after a clean dry-run with `invalid numeric value
+  (argument="%response", value={ "message": "You have exceeded your limit of 5 requests per minute…" })`. ethers
+  asked the wallet's own RPC for `eth_estimateGas`, and it answered with a rate-limit object instead of a number.
+  The dry-run already used our RPC; this makes the send step follow the same rule.
+- Not verified: a real swap with a wallet after this change (unit tests only). The wallet's RPC still picks the
+  nonce and fees; if it rate-limits those too, the error can come back.
+
 ## More Base RPCs to fall back on
 
 - Base now has five browser RPCs (`src/dex/chains.js`, `src/bridge.js`): added `base-rpc.publicnode.com` and

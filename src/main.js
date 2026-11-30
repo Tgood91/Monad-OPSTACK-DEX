@@ -19,7 +19,7 @@ import { quoteAll, buildTxFor } from './dex/engine.js';
 import { pickRoute, preferenceLabel, feeLine } from './dex/route-pick.js';
 import {
   getAddress, isConnected, getChainKey, getSigner, getWalletEthersProvider,
-  getReadProvider, getTokenBalance, getAllowance, approveToken, simulateTx,
+  getReadProvider, getTokenBalance, getAllowance, approveToken, simulateTx, gasLimitFor,
   switchNetwork, formatAddress, subscribeToAccountChanges, subscribeToNetworkChanges,
   openConnect,
 } from './utils/web3.js';
@@ -519,8 +519,10 @@ $('swapBtn').onclick = async () => {
     if (!sim.ok) { renderSafety(q, 'bad', sim.reason); throw new Error('Simulation reverted — quote is stale or liquidity moved. ' + sim.reason); }
     renderSafety(q, 'ok');
 
+    // Gas from our public RPC, not the wallet's: some wallet RPCs answer eth_estimateGas with a rate-limit message.
+    const gasLimit = await gasLimitFor({ to: tx.to, data: tx.data, value: tx.value, from: getAddress() });
     showLoading('Awaiting signature…');
-    const sent = await signer.sendTransaction({ to: tx.to, data: tx.data, value: tx.value });
+    const sent = await signer.sendTransaction({ to: tx.to, data: tx.data, value: tx.value, ...(gasLimit ? { gasLimit } : {}) });
     const ex = getChain(chainKey).explorer;
     showLoading(`Confirming… <a href="${ex}/tx/${sent.hash}" target="_blank">view</a>`);
     const rc = await sent.wait();

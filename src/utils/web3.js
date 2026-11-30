@@ -1,7 +1,7 @@
 // Web3 helpers built on AppKit + ethers v6.
 // Single place for: account, network, provider/signer, balances, contract calls.
 
-import { runSimulation } from '../simulate.js';
+import { runSimulation, publicGasLimit } from '../simulate.js';
 import { ethers } from 'ethers';
 import { appKit, appKitNetworkFor, chainKeyForChainId } from '../config.js';
 import { getChain } from '../dex/chains.js';
@@ -108,7 +108,9 @@ export async function approveToken(tokenAddress, spender, amountWei) {
   // Sent as a populated transaction so the Base Builder Code suffix can be added (src/attribution.js).
   const { chainId } = await signer.provider.getNetwork();
   const call = await c.approve.populateTransaction(spender, amountWei);
-  const tx = await signer.sendTransaction(withBuilderCode({ to: call.to, data: call.data }, chainId));
+  const req = withBuilderCode({ to: call.to, data: call.data }, chainId);
+  const gasLimit = await gasLimitFor({ ...req, from: await signer.getAddress() });
+  const tx = await signer.sendTransaction(gasLimit ? { ...req, gasLimit } : req);
   return tx.wait();
 }
 
@@ -130,6 +132,17 @@ export async function simulateTx({ to, data, value, from }) {
     /* no wallet provider */
   }
   return runSimulation(providers, { to, data, value, from });
+}
+
+/** Gas limit from our public RPC for the wallet's chain, or null (then the wallet estimates). See src/simulate.js. */
+export async function gasLimitFor({ to, data, value, from }) {
+  try {
+    const key = await getWalletChainKey();
+    if (!key) return null;
+    return await publicGasLimit([await getReadProvider(key)], { to, data, value, from });
+  } catch {
+    return null;
+  }
 }
 
 export function formatAddress(addr) {

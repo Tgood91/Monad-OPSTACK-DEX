@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { runSimulation, isRevert, isInsufficientFunds } from '../src/simulate.js';
+import { runSimulation, isRevert, isInsufficientFunds, publicGasLimit } from '../src/simulate.js';
 
 const tx = { to: '0x1', data: '0x', value: 0n, from: '0x2' };
 const ok = () => ({ call: async () => '0x' });
@@ -81,4 +81,16 @@ test('insufficient funds is its own plain answer, not "Call failed" and not a re
   assert.equal(asked, false);
   assert.equal(isInsufficientFunds(new Error('Call failed')), false);
   assert.equal(isInsufficientFunds(new Error('gas required exceeds balance')), true);
+});
+
+test('publicGasLimit: first answering RPC wins, with 20% headroom', async () => {
+  const bad = { estimateGas: async () => { throw new Error('rpc down'); } };
+  const good = { estimateGas: async () => 100000n };
+  assert.equal(await publicGasLimit([bad, good], tx), 120000n);
+});
+
+test('publicGasLimit: null when no RPC answers, so the wallet estimates as before', async () => {
+  const bad = { estimateGas: async () => { throw new Error('exceeded your limit of 5 requests per minute'); } };
+  assert.equal(await publicGasLimit([bad], tx), null);
+  assert.equal(await publicGasLimit([], tx), null);
 });
