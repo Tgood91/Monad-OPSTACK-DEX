@@ -1,5 +1,6 @@
-// Bushido router: Base and BNB Chain swaps from KyberSwap, LI.FI and Velora run through the owner's router contract
-// (BushidoBaseAggregatorRouter, a UUPS proxy, verified on Basescan) instead of going to the aggregator directly.
+// Bushido router: swaps from KyberSwap, LI.FI and Velora run through the owner's router contract instead of going to
+// the aggregator directly. Base and BNB Chain use BushidoBaseAggregatorRouter (same address, verified on Basescan and
+// BscScan); Monad uses BushidoMonadRouter (KyberSwap and LI.FI only: Velora does not support Monad).
 //
 // How a routed swap works:
 //  1. Read the router: paused?, is this aggregator approved?, effectiveFeeBps(wallet) (virtue-discounted, 30 bps base).
@@ -24,7 +25,13 @@ export const BUSHIDO_ROUTING_ENABLED = true;
 export const BUSHIDO_ROUTERS = {
   base: '0x99977791B2634b669967CeDe05D213fe555b3546',
   bsc: '0x99977791B2634b669967CeDe05D213fe555b3546',
+  // BushidoMonadRouter (UUPS proxy). Its swap entry is executeExternalSwap (same arguments as executeSwap) and it has
+  // no effectiveFeeBps view: the fee is baseFeeBps less the virtue discount (see routerState).
+  monad: '0x7779995984A2B01bac368c4Ee5142eBE39605973',
 };
+
+/** Chains whose router is BushidoMonadRouter rather than BushidoBaseAggregatorRouter. */
+const MONAD_STYLE = new Set(['monad']);
 
 /** The aggregator contract each routed source must target (checked against the built transaction). */
 export const ROUTED_AGGREGATORS = {
@@ -39,6 +46,13 @@ export const ROUTED_AGGREGATORS = {
     lifi: '0x1231DEB6f5749EF6cE6943a275A1D3E7486F4EaE',
     velora: '0x6A000F20005980200259B80c5102003040001068',
   },
+  // Monad: KyberSwap's usual router; LI.FI's Monad diamond is a different address (from a live LI.FI quote,
+  // 2026-12-01). Velora does not support Monad. Both must be approved on the router by the owner; until then
+  // routerState reports "aggregator not approved on router" and the swap goes direct.
+  monad: {
+    kyberswap: '0x6131B5fae19EA4f9D964eAc0408E4408b66337b5',
+    lifi: '0x026F252016A7C47CDEf1F05a3Fc9E20C92a49C37',
+  },
 };
 
 const NATIVE = ethers.ZeroAddress;
@@ -51,7 +65,23 @@ export const ROUTER_ABI = [
   'function isRouterApproved(address router) view returns (bool)',
   'function treasury() view returns (address)',
 ];
+export const MONAD_ROUTER_ABI = [
+  'function executeExternalSwap(address targetRouter,address tokenIn,address tokenOut,uint256 amountIn,uint256 minAmountOut,address recipient,uint256 deadline,bytes swapCalldata) payable returns (uint256 amountOut)',
+  'function baseFeeBps() view returns (uint256)',
+  'function virtueRegistry() view returns (address)',
+  'function paused() view returns (bool)',
+  'function isRouterApproved(address router) view returns (bool)',
+];
 const IFACE = new ethers.Interface(ROUTER_ABI);
+const MONAD_IFACE = new ethers.Interface(MONAD_ROUTER_ABI);
+const VIRTUE_ABI = ['function getVirtueScore(address user) view returns (uint256)'];
+
+/** BushidoMonadRouter's fee, as its _calculateVirtueFee works it out: base less (base * min(score, 100) / 100). */
+export function monadFeeBps(baseBps, score) {
+  const s = score > 100n ? 100n : BigInt(score);
+  const b = BigInt(baseBps);
+  return Number(b - (b * s) / 100n);
+}
 
 /** Why this swap can't go through the router (null = it can). Pure. */
 export function routingBlocker(chainKey, source, tokenIn, tokenOut) {
@@ -90,16 +120,20 @@ export function wrapForRouter({ chainKey, source, built, tokenIn, tokenOut, amou
     throw new Error(`Bushido route: ${source} asked for the wrong ETH amount`);
   if (minOut <= 0n) throw new Error('Bushido route: minimum output is zero');
   const deadline = BigInt(Math.floor((now ?? Date.now()) / 1000) + DEADLINE_SECONDS);
-  const data = IFACE.encodeFunctionData('executeSwap', [
-    aggregator,
-    tokenIn.isNative ? NATIVE : tokenIn.address,
-    tokenOut.address,
-    amountIn,
-    minOut,
-    user,
-    deadline,
-    built.data,
-  ]);
+  const monadStyle = MONAD_STYLE.has(chainKey);
+  const data = (monadStyle ? MONAD_IFACE : IFACE).encodeFunctionData(
+    monadStyle ? 'executeExternalSwap' : 'executeSwap',
+    [
+      aggregator,
+      tokenIn.isNative ? NATIVE : tokenIn.address,
+      tokenOut.address,
+      amountIn,
+      minOut,
+      user,
+      deadline,
+      built.data,
+    ],
+  );
   return { to: router, data, value: tokenIn.isNative ? amountIn : 0n, spender: router };
 }
 
@@ -131,13 +165,29 @@ export async function routerState(chainKey, source, wallet) {
   if (hit && Date.now() - hit.at < TTL_MS) return hit.value;
   let value;
   try {
-    const c = new ethers.Contract(router, ROUTER_ABI, await readProvider(chainKey));
+    const provider = await readProvider(chainKey);
     const who = wallet && ethers.isAddress(wallet) ? wallet : NATIVE;
-    const [paused, approved, feeBps] = await Promise.all([
-      c.paused(),
-      c.isRouterApproved(aggregator),
-      c.effectiveFeeBps(who),
-    ]);
+    let paused, approved, feeBps;
+    if (MONAD_STYLE.has(chainKey)) {
+      const c = new ethers.Contract(router, MONAD_ROUTER_ABI, provider);
+      let base, registry;
+      [paused, approved, base, registry] = await Promise.all([
+        c.paused(),
+        c.isRouterApproved(aggregator),
+        c.baseFeeBps(),
+        c.virtueRegistry(),
+      ]);
+      const score =
+        registry === NATIVE ? 0n : await new ethers.Contract(registry, VIRTUE_ABI, provider).getVirtueScore(who);
+      feeBps = monadFeeBps(base, score);
+    } else {
+      const c = new ethers.Contract(router, ROUTER_ABI, provider);
+      [paused, approved, feeBps] = await Promise.all([
+        c.paused(),
+        c.isRouterApproved(aggregator),
+        c.effectiveFeeBps(who),
+      ]);
+    }
     if (paused) value = { ok: false, reason: 'router paused' };
     else if (!approved) value = { ok: false, reason: 'aggregator not approved on router' };
     else value = { ok: true, feeBps: Number(feeBps) };

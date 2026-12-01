@@ -3,6 +3,22 @@
 One short entry per merged pull request, newest first. Each says **what** changed
 and **the logic behind it**. Full detail, tests and caveats are on the linked PR.
 
+## Monad swaps through the Bushido router (once the owner approves the aggregators)
+
+- On Monad, KyberSwap and LI.FI swaps can go through the owner's BushidoMonadRouter
+  `0x7779995984A2B01bac368c4Ee5142eBE39605973` (`BUSHIDO_ROUTERS.monad`, `ROUTED_AGGREGATORS.monad`). Velora does
+  not support Monad.
+- That router differs from the Base/BNB one: its swap entry is `executeExternalSwap` (same arguments) and it has no
+  `effectiveFeeBps`, so the app works the fee out as the contract does: `baseFeeBps` (30) less the virtue discount
+  from the registry's `getVirtueScore` (`monadFeeBps`).
+- LI.FI's Monad contract is `0x026F252016A7C47CDEf1F05a3Fc9E20C92a49C37` (from a live LI.FI quote), not the diamond
+  address used on other chains.
+- **Inactive until the owner approves the two aggregators on the router** (`setRouterApproval(aggregator, true)` from
+  `0xBA39…b111`). Until then the router reports them as not approved and Monad swaps go direct, as today.
+- Checked live by simulation, with the two approvals set only inside the simulation (eth_call state override):
+  MON -> USDC and USDC -> WMON through the router, for both sources, simulate cleanly.
+- Not verified: a real Monad swap through the router (needs the owner's approvals first).
+
 ## BNB Chain swaps through the Bushido router too
 
 - On BNB Chain, KyberSwap, LI.FI and Velora swaps now go through the router as on Base
