@@ -15,16 +15,33 @@ export const CHAINS = {
     // allow the site. Left out: base-pokt.nodies.app (no CORS; server lists only), base.llamarpc.com (525),
     // developer-access-mainnet.base.org (no answer), base.meowrpc.com (no eth_call), 1rpc.io/base and
     // base.api.onfinality.io/public (rate-limited without a key).
-    rpcs: ['https://mainnet.base.org', 'https://base.api.pocket.network', 'https://base.drpc.org', 'https://base-rpc.publicnode.com', 'https://base-mainnet.public.blastapi.io'],
+    rpcs: [
+      'https://mainnet.base.org',
+      'https://base.api.pocket.network',
+      'https://base.drpc.org',
+      'https://base-rpc.publicnode.com',
+      'https://base-mainnet.public.blastapi.io',
+    ],
     explorer: 'https://basescan.org',
     // Aggregator router contracts on Base (reference only; not read by the code:
     // swaps use the `to` address each source's API returns).
     routers: {
-      primary: '0x111111125421cA6dc452d289314280a0f8842A65',   // 1inch AggregationRouter V6 (the 1inch /swap/v6.0 API targets V6; V5 is 0x1111111254EEB25477B68fb85Ed929f73A960582)
+      primary: '0x111111125421cA6dc452d289314280a0f8842A65', // 1inch AggregationRouter V6 (the 1inch /swap/v6.0 API targets V6; V5 is 0x1111111254EEB25477B68fb85Ed929f73A960582)
       fallback1: '0x1231deb6f5749ef6ce6943a275a1d3e7486f4eae', // LI.FI Diamond (LI.FI's router), not 1inch
       fallback2: '0x6fF5693b99212Da76ad316178A184AB56D299b43', // Uniswap Universal Router on Base, not 1inch
     },
-    sources: ['aerodrome', 'uniswap', 'kyberswap', 'lifi', 'velora', 'coinbase', 'oneinch', 'fusion', 'zerox', 'zerion'],
+    sources: [
+      'aerodrome',
+      'uniswap',
+      'kyberswap',
+      'lifi',
+      'velora',
+      'coinbase',
+      'oneinch',
+      'fusion',
+      'zerox',
+      'zerion',
+    ],
     kyberName: 'base',
     tokens: [
       { symbol: 'ETH', address: '0x4200000000000000000000000000000000000006', decimals: 18, isNative: true },
@@ -148,6 +165,15 @@ export const CHAINS = {
       { symbol: 'ZEN', address: '0xf43eB8De897Fbc7F2502483B2Bef7Bb9EA179229', decimals: 18 },
       { symbol: 'ZORA', address: '0x1111111111166b7FE7bd91427724B487980aFc69', decimals: 18 },
       { symbol: 'ZRO', address: '0x6985884C4392D348587B19cb9eAAf157F13271cd', decimals: 18 },
+      // Added 2026-12-01 from the Uniswap, SushiSwap, PancakeSwap, Superchain, Arbitrum, Trader Joe and Monad token lists:
+      // each is on at least two lists, read on-chain (contract code, decimals) and priced from the native coin through
+      // KyberSwap (LI.FI on Ink) at about $20 and $200 with under 0.5% loss at both sizes.
+      { symbol: 'ACU', address: '0xc5fEd7c8cCC75D8A72b601a66DffD7A489073F0b', decimals: 12 },
+      { symbol: 'CARV', address: '0xc08Cd26474722cE93F4D0c34D16201461c10AA8C', decimals: 18 },
+      { symbol: 'CLANKER', address: '0x1bc0c42215582d5A085795f4baDbaC3ff36d1Bcb', decimals: 18 },
+      { symbol: 'KRL', address: '0xDAE49C25fAd3a62a8e8bFB6dA12c46bE611f9f7a', decimals: 18 },
+      { symbol: 'OMI', address: '0x3792DBDD07e87413247DF995e692806aa13D3299', decimals: 18 },
+      { symbol: 'PRO', address: '0x18dD5B087bCA9920562aFf7A0199b96B9230438b', decimals: 8 },
     ],
     // Aerodrome on Base (Velodrome's ve(3,3) fork). Router2 Route struct is
     // 4 fields: (from, to, stable, factory). Keyless on-chain quotes.
@@ -237,6 +263,16 @@ export const CHAINS = {
       { symbol: 'wstETH', address: '0x1F32b1c2345538c0c6f582fCB022739c4A194Ebb', decimals: 18 },
       { symbol: 'rETH', address: '0x9Bcef72be871e61ED4fBbc7630889beE758eb81D', decimals: 18 },
       { symbol: 'USX', address: '0xbfD291DA8A403DAAF7e5E9DC1ec0aCEaCd4848B9', decimals: 18 },
+      // Added 2026-12-01 from the Uniswap, SushiSwap, PancakeSwap, Superchain, Arbitrum, Trader Joe and Monad token lists:
+      // each is on at least two lists, read on-chain (contract code, decimals) and priced from the native coin through
+      // KyberSwap (LI.FI on Ink) at about $20 and $200 with under 0.5% loss at both sizes.
+      { symbol: 'USDT0', address: '0x01bFF41798a0BcF287b996046Ca68b395DbC1071', decimals: 6 },
+      { symbol: 'LINK', address: '0x350a791Bfc2C21F9Ed5d10980Dad2e2638ffa7f6', decimals: 18 },
+      { symbol: 'AAVE', address: '0x76FB31fb4af56892A25e32cFC43De717950c9278', decimals: 18 },
+      { symbol: 'BitBTC', address: '0xc98B98d17435AA00830c87eA02474C5007E1f272', decimals: 18 },
+      { symbol: 'BOB', address: '0xB0B195aEFA3650A6908f15CdaC7D92F8a5791B0B', decimals: 18 },
+      { symbol: 'CRV', address: '0x0994206dfE8De6Ec6920FF4D779B0d950605Fb53', decimals: 18 },
+      { symbol: 'DOLA', address: '0x8aE125E8653821E851F12A49F7765db9a9ce7384', decimals: 18 },
     ],
     // Velodrome original Optimism deployment — verified on-chain 2026-10-07
     velo: {
@@ -246,6 +282,160 @@ export const CHAINS = {
       v2Factory: '0xF1046053aa5682b4F9a81b5481394DA16BE5FF5a',
       v2Router: '0xa062aE8A9c5e11aaA026fc2670B0D65cCc8B2858',
     },
+  },
+  ethereum: {
+    key: 'ethereum',
+    label: 'Ethereum',
+    chainId: 1,
+    native: 'ETH',
+    color: '#627eea',
+    // Checked 2026-12-01 (chain id, block height, eth_call, eth_estimateGas, CORS from bushido-dapp.onrender.com).
+    // Left out: llamarpc (HTML), 1rpc (timeout), merkle (rate limit), cloudflare-eth (refuses).
+    rpcs: [
+      'https://ethereum-rpc.publicnode.com',
+      'https://eth-mainnet.public.blastapi.io',
+      'https://eth.drpc.org',
+      'https://rpc.mevblocker.io',
+    ],
+    explorer: 'https://etherscan.io',
+    sources: ['kyberswap', 'lifi', 'velora', 'oneinch', 'zerox'], // quoted live 2026-12-01; Zerion refused (unfunded test wallet), left off until verified
+    kyberName: 'ethereum',
+    tokens: [
+      { symbol: 'ETH', address: '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2', decimals: 18, isNative: true }, // WETH
+      { symbol: 'USDC', address: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', decimals: 6 },
+      // Added 2026-12-01 from the Uniswap, SushiSwap, PancakeSwap, Superchain, Arbitrum, Trader Joe and Monad token lists:
+      // each is on at least two lists, read on-chain (contract code, decimals) and priced from the native coin through
+      // KyberSwap (LI.FI on Ink) at about $20 and $200 with under 0.5% loss at both sizes.
+      { symbol: 'USDT', address: '0xdAC17F958D2ee523a2206206994597C13D831ec7', decimals: 6 },
+      { symbol: 'DAI', address: '0x6B175474E89094C44Da98b954EedeAC495271d0F', decimals: 18 },
+      { symbol: 'WBTC', address: '0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599', decimals: 8 },
+      { symbol: 'cbBTC', address: '0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf', decimals: 8 },
+      { symbol: 'wstETH', address: '0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0', decimals: 18 },
+      { symbol: 'weETH', address: '0xCd5fE23C85820F7B72D0926FC9b05b43E359b7ee', decimals: 18 },
+      { symbol: 'rETH', address: '0xae78736Cd615f374D3085123A210448E74Fc6393', decimals: 18 },
+      { symbol: 'LINK', address: '0x514910771AF9Ca656af840dff83E8264EcF986CA', decimals: 18 },
+      { symbol: 'UNI', address: '0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984', decimals: 18 },
+      { symbol: 'AAVE', address: '0x7Fc66500c84A76Ad7e9c93437bFc5Ac33E2DDaE9', decimals: 18 },
+      { symbol: 'ARB', address: '0xB50721BCf8d664c30412Cfbc6cf7a15145234ad1', decimals: 18 },
+      { symbol: 'agEUR', address: '0x1a7e4e63778B4f12a199C062f3eFdD288afCBce8', decimals: 18 },
+      { symbol: 'AIOZ', address: '0x626E8036dEB333b408Be468F951bdB42433cBF18', decimals: 18 },
+      { symbol: 'ALCX', address: '0xdBdb4d16EdA451D0503b854CF79D55697F90c8DF', decimals: 18 },
+      { symbol: 'alETH', address: '0x0100546F2cD4C9D97f798fFC9755E47865FF7Ee6', decimals: 18 },
+      { symbol: 'ankrETH', address: '0xE95A203B1a91a908F9B9CE46459d101078c2c3cb', decimals: 18 },
+      { symbol: 'APU', address: '0x594DaaD7D77592a2b97b725A7AD59D7E188b5bFa', decimals: 18 },
+      { symbol: 'APXUSD', address: '0x98A878b1Cd98131B271883B390f68D2c90674665', decimals: 18 },
+      { symbol: 'BADGER', address: '0x3472A5A71965499acd81997a54BBA8D852C6E53d', decimals: 18 },
+      { symbol: 'BAT', address: '0x0D8775F648430679A709E98d2b0Cb6250d2887EF', decimals: 18 },
+      { symbol: 'BITCOIN', address: '0x72e4f9F808C49A2a61dE9C5896298920Dc4EEEa9', decimals: 8 },
+      { symbol: 'BUSD', address: '0x4Fabb145d64652a948d72533023f6E7A623C7C53', decimals: 18 },
+      { symbol: 'CAKE', address: '0x152649eA73beAb28c5b49B26eb48f7EAD6d4c898', decimals: 18 },
+      { symbol: 'CIG', address: '0xCB56b52316041A62B6b5D0583DcE4A8AE7a3C629', decimals: 18 },
+      { symbol: 'COMP', address: '0xc00e94Cb662C3520282E6f5717214004A7f26888', decimals: 18 },
+      { symbol: 'COW', address: '0xDEf1CA1fb7FBcDC777520aa7f396b4E015F497aB', decimals: 18 },
+      { symbol: 'CRV', address: '0xD533a949740bb3306d119CC777fa900bA034cd52', decimals: 18 },
+      { symbol: 'CVX', address: '0x4e3FBD56CD56c3e72c1403e103b45Db9da5B9D2B', decimals: 18 },
+      { symbol: 'DOG', address: '0xBAac2B4491727D78D2b78815144570b9f2Fe8899', decimals: 18 },
+      { symbol: 'DOLA', address: '0x865377367054516e17014CcdED1e7d814EDC9ce4', decimals: 18 },
+      { symbol: 'DPI', address: '0x1494CA1F11D487c2bBe4543E90080AeBa4BA3C2b', decimals: 18 },
+      { symbol: 'ENS', address: '0xC18360217D8F7Ab5e7c516566761Ea12Ce7F9D72', decimals: 18 },
+      { symbol: 'EURC', address: '0x1aBaEA1f7C830bD89Acc67eC4af516284b1bC33c', decimals: 6 },
+      { symbol: 'FET', address: '0xaea46A60368A7bD060eec7DF8CBa43b7EF41Ad85', decimals: 18 },
+      { symbol: 'FLOKI', address: '0xcf0C122c6b73ff809C693DB761e7BaeBe62b6a2E', decimals: 9 },
+      { symbol: 'FORT', address: '0x41545f8b9472D758bB669ed8EaEEEcD7a9C4Ec29', decimals: 18 },
+      { symbol: 'FOX', address: '0xc770EEfAd204B5180dF6a14Ee197D99d808ee52d', decimals: 18 },
+      { symbol: 'FRAX', address: '0x853d955aCEf822Db058eb8505911ED77F175b99e', decimals: 18 },
+      { symbol: 'frxETH', address: '0x5E8422345238F34275888049021821E8E08CAa1f', decimals: 18 },
+      { symbol: 'GRT', address: '0xc944E90C64B2c07662A292be6244BDf05Cda44a7', decimals: 18 },
+      { symbol: 'ILV', address: '0x767FE9EDC9E0dF98E07454847909b5E959D7ca0E', decimals: 18 },
+      { symbol: 'INJ', address: '0xe28b3B32B6c345A34Ff64674606124Dd5Aceca30', decimals: 18 },
+      { symbol: 'KRL', address: '0x464eBE77c293E473B48cFe96dDCf88fcF7bFDAC0', decimals: 18 },
+      { symbol: 'LDO', address: '0x5A98FcBEA516Cf06857215779Fd812CA3beF1B32', decimals: 18 },
+      { symbol: 'LQTY', address: '0x6DEA81C8171D0bA574754EF6F8b412F2Ed88c54D', decimals: 18 },
+      { symbol: 'LSK', address: '0x6033F7f88332B8db6ad452B7C6D5bB643990aE3f', decimals: 18 },
+      { symbol: 'LUSD', address: '0x5f98805A4E8be255a32880FDeC7F6728C6568bA0', decimals: 18 },
+      { symbol: 'MATIC', address: '0x7D1AfA7B718fb893dB30A3aBc0Cfc608AaCfeBB0', decimals: 18 },
+      { symbol: 'METH', address: '0xd5F7838F5C461fefF7FE49ea5ebaF7728bB0ADfa', decimals: 18 },
+      { symbol: 'MKR', address: '0x9f8F72aA9304c8B593d555F12eF6589cC3A579A2', decimals: 18 },
+      { symbol: 'MNT', address: '0x3c3a81e81dc49A522A592e7622A7E711c06bf354', decimals: 18 },
+      { symbol: 'MOG', address: '0xaaeE1A9723aaDB7afA2810263653A34bA2C21C7a', decimals: 18 },
+      { symbol: 'MORPHO', address: '0x58D97B57BB95320F9a05dC918Aef65434969c2B2', decimals: 18 },
+      { symbol: 'NEXO', address: '0xB62132e35a6c13ee1EE0f84dC5d40bad8d815206', decimals: 18 },
+      { symbol: 'OCEAN', address: '0x967da4048cD07aB37855c090aAF366e4ce1b9F48', decimals: 18 },
+      { symbol: 'PAXG', address: '0x45804880De22913dAFE09f4980848ECE6EcbAf78', decimals: 18 },
+      { symbol: 'PEPE', address: '0x6982508145454Ce325dDbE47a25d4ec3d2311933', decimals: 18 },
+      { symbol: 'PYUSD', address: '0x6c3ea9036406852006290770BEdFcAbA0e23A0e8', decimals: 6 },
+      { symbol: 'RAI', address: '0x03ab458634910AaD20eF5f1C8ee96F1D6ac54919', decimals: 18 },
+      { symbol: 'RPL', address: '0xD33526068D116cE69F19A9ee46F0bd304F21A51f', decimals: 18 },
+      { symbol: 'SAFE', address: '0x5aFE3855358E112B5647B952709E6165e1c1eEEe', decimals: 18 },
+      { symbol: 'SDT', address: '0x73968b9a57c6E53d41345FD57a6E6ae27d6CDB2F', decimals: 18 },
+      { symbol: 'SFI', address: '0xb753428af26E81097e7fD17f40c88aaA3E04902c', decimals: 18 },
+      { symbol: 'SNT', address: '0x744d70FDBE2Ba4CF95131626614a1763DF805B9E', decimals: 18 },
+      { symbol: 'SNX', address: '0xC011a73ee8576Fb46F5E1c5751cA3B9Fe0af2a6F', decimals: 18 },
+      { symbol: 'SOL', address: '0xD31a59c85aE9D8edEFeC411D448f90841571b89c', decimals: 9 },
+      { symbol: 'SPX', address: '0xE0f63A424a4439cBE457D80E4f4b51aD25b2c56C', decimals: 8 },
+      { symbol: 'SUPER', address: '0xe53EC727dbDEB9E2d5456c3be40cFF031AB40A55', decimals: 18 },
+      { symbol: 'SUSHI', address: '0x6B3595068778DD592e39A122f4f5a5cF09C90fE2', decimals: 18 },
+      { symbol: 'T', address: '0xCdF7028ceAB81fA0C6971208e83fa7872994beE5', decimals: 18 },
+      { symbol: 'tBTC', address: '0x18084fbA666a33d37592fA2633fD49a74DD93a88', decimals: 18 },
+      { symbol: 'TOKE', address: '0x2e9d63788249371f1DFC918a52f8d799F4a38C94', decimals: 18 },
+      { symbol: 'TRAC', address: '0xaA7a9CA87d3694B5755f213B5D04094b8d0F0A6F', decimals: 18 },
+      { symbol: 'TUSD', address: '0x0000000000085d4780B73119b644AE5ecd22b376', decimals: 18 },
+      { symbol: 'USD1', address: '0x8d0D000Ee44948FC98c9B98A4FA4921476f08B0d', decimals: 18 },
+      { symbol: 'USDP', address: '0x8E870D67F660D95d5be530380D0eC0bd388289E1', decimals: 18 },
+      { symbol: 'VUSD', address: '0x677ddbd918637E5F2c79e164D402454dE7dA8619', decimals: 18 },
+      { symbol: 'WLFI', address: '0xdA5e1988097297dCdc1f90D4dFE7909e847CBeF6', decimals: 18 },
+      { symbol: 'WOO', address: '0x4691937a7508860F876c9c0a2a617E7d9E945D4B', decimals: 18 },
+      { symbol: 'XAUT', address: '0x68749665FF8D2d112Fa859AA293F07A622782F38', decimals: 6 },
+      { symbol: 'XYO', address: '0x55296f69f40Ea6d20E478533C15A6B08B654E758', decimals: 18 },
+      { symbol: 'YFI', address: '0x0bc529c00C6401aEF6D220BE8C6Ea1667F6Ad93e', decimals: 18 },
+      { symbol: 'ZRO', address: '0x6985884C4392D348587B19cb9eAAf157F13271cd', decimals: 18 },
+      { symbol: 'ZRX', address: '0xE41d2489571d322189246DaFA5ebDe1F4699F498', decimals: 18 },
+    ],
+  },
+  arbitrum: {
+    key: 'arbitrum',
+    label: 'Arbitrum',
+    chainId: 42161,
+    native: 'ETH',
+    color: '#28a0f0',
+    // Checked 2026-12-01 as above. Left out: llamarpc (no answer).
+    rpcs: [
+      'https://arbitrum-one-rpc.publicnode.com',
+      'https://arbitrum-one.public.blastapi.io',
+      'https://arb1.arbitrum.io/rpc',
+      'https://arb-pokt.nodies.app',
+      'https://arbitrum.drpc.org',
+      'https://1rpc.io/arb',
+    ],
+    explorer: 'https://arbiscan.io',
+    sources: ['kyberswap', 'lifi', 'velora', 'oneinch', 'zerox'], // quoted live 2026-12-01; Zerion refused (unfunded test wallet), left off until verified
+    kyberName: 'arbitrum',
+    tokens: [
+      { symbol: 'ETH', address: '0x82aF49447D8a07e3bd95BD0d56f35241523fBab1', decimals: 18, isNative: true }, // WETH
+      { symbol: 'USDC', address: '0xaf88d065e77c8cC2239327C5EDb3A432268e5831', decimals: 6 },
+      // Added 2026-12-01 from the Uniswap, SushiSwap, PancakeSwap, Superchain, Arbitrum, Trader Joe and Monad token lists:
+      // each is on at least two lists, read on-chain (contract code, decimals) and priced from the native coin through
+      // KyberSwap (LI.FI on Ink) at about $20 and $200 with under 0.5% loss at both sizes.
+      { symbol: 'DAI', address: '0xDA10009cBd5D07dd0CeCc66161FC93D7c9000da1', decimals: 18 },
+      { symbol: 'WBTC', address: '0x2f2a2543B76A4166549F7aaB2e75Bef0aefC5B0f', decimals: 8 },
+      { symbol: 'cbBTC', address: '0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf', decimals: 8 },
+      { symbol: 'USDC.e', address: '0xFF970A61A04b1cA14834A43f5dE4533eBDDB5CC8', decimals: 6 },
+      { symbol: 'LINK', address: '0xf97f4df75117a78c1A5a0DBb814Af92458539FB4', decimals: 18 },
+      { symbol: 'UNI', address: '0xFa7F8980b0f1E64A2062791cc3b0871572f1F7f0', decimals: 18 },
+      { symbol: 'AAVE', address: '0xba5DdD1f9d7F570dc94a51479a000E3BCE967196', decimals: 18 },
+      { symbol: 'ARB', address: '0x912CE59144191C1204E64559FE8253a0e49E6548', decimals: 18 },
+      { symbol: 'axlUSDC', address: '0xEB466342C4d449BC9f53A865D5Cb90586f405215', decimals: 6 },
+      { symbol: 'CRV', address: '0x11cDb42B0EB46D95f990BeDD4695A6e3fA034978', decimals: 18 },
+      { symbol: 'GMX', address: '0xfc5A1A6EB076a2C7aD06eD22C90d7E710E35ad0a', decimals: 18 },
+      { symbol: 'GRT', address: '0x9623063377AD1B27544C965cCd7342f7EA7e88C7', decimals: 18 },
+      { symbol: 'LAVA', address: '0x11e969e9B3f89cB16D686a03Cd8508C9fC0361AF', decimals: 6 },
+      { symbol: 'LPT', address: '0x289ba1701C2F088cf0faf8B3705246331cB8A839', decimals: 18 },
+      { symbol: 'MAGIC', address: '0x539bdE0d7Dbd336b79148AA742883198BBF60342', decimals: 18 },
+      { symbol: 'MCB', address: '0x4e352cF164E64ADCBad318C3a1e222E9EBa4Ce42', decimals: 18 },
+      { symbol: 'PENDLE', address: '0x0c880f6761F1af8d9Aa9C466984b80DAb9a8c9e8', decimals: 18 },
+      { symbol: 'USDG', address: '0x004B506865409877C9fA29bfb1ebA929984B9bbC', decimals: 6 },
+      { symbol: 'WOO', address: '0xcAFcD85D8ca7Ad1e1C6F82F651fA15E33AEfD07b', decimals: 18 },
+    ],
   },
   ink: {
     key: 'ink',
@@ -259,6 +449,10 @@ export const CHAINS = {
     tokens: [
       { symbol: 'ETH', address: '0x4200000000000000000000000000000000000006', decimals: 18, isNative: true },
       { symbol: 'USDC', address: '0x2D270e6886d130D724215A266106e6832161EAEd', decimals: 6 },
+      // Added 2026-12-01 from the Uniswap, SushiSwap, PancakeSwap, Superchain, Arbitrum, Trader Joe and Monad token lists:
+      // each is on at least two lists, read on-chain (contract code, decimals) and priced from the native coin through
+      // KyberSwap (LI.FI on Ink) at about $20 and $200 with under 0.5% loss at both sizes.
+      { symbol: 'USDT0', address: '0x0200C29006150606B650577BBE7B6248F58470c1', decimals: 6 },
     ],
     // Velodrome Superchain — verified on-chain 2026-10-07
     velo: {
@@ -282,6 +476,12 @@ export const CHAINS = {
       { symbol: 'ETH', address: '0x4200000000000000000000000000000000000006', decimals: 18, isNative: true },
       { symbol: 'USDC', address: '0x078D782b760474a361dDA0AF3839290b0EF57AD6', decimals: 6 },
       { symbol: 'USDT', address: '0x588CE4F028D8e7B53B687865d6A67b3A54C75518', decimals: 6 },
+      // Added 2026-12-01 from the Uniswap, SushiSwap, PancakeSwap, Superchain, Arbitrum, Trader Joe and Monad token lists:
+      // each is on at least two lists, read on-chain (contract code, decimals) and priced from the native coin through
+      // KyberSwap (LI.FI on Ink) at about $20 and $200 with under 0.5% loss at both sizes.
+      { symbol: 'USDT0', address: '0x9151434b16b9763660705744891fA906F660EcC5', decimals: 6 },
+      { symbol: 'WBTC', address: '0x927B51f251480a681271180DA4de28D44EC4AfB8', decimals: 8 },
+      { symbol: 'UNI', address: '0x8f187aA05619a017077f5308904739877ce9eA21', decimals: 18 },
     ],
   },
   // BNB Chain and Avalanche (swaps). Every token below was read on its own chain (symbol and decimals) and priced
@@ -356,6 +556,54 @@ export const CHAINS = {
       { symbol: 'BabyDoge', address: '0xc748673057861a797275CD8A068AbB95A902e8de', decimals: 9 }, // Baby Doge Coin
       { symbol: 'THE', address: '0xF4C8E32EaDEC4BFe97E0F595AdD0f4450a863a11', decimals: 18 }, // THENA
       { symbol: 'LISTA', address: '0xFceB31A79F71AC9CBDCF853519c1b12D379EdC46', decimals: 18 }, // Lista DAO
+      // Added 2026-12-01 from the Uniswap, SushiSwap, PancakeSwap, Superchain, Arbitrum, Trader Joe and Monad token lists:
+      // each is on at least two lists, read on-chain (contract code, decimals) and priced from the native coin through
+      // KyberSwap (LI.FI on Ink) at about $20 and $200 with under 0.5% loss at both sizes.
+      { symbol: 'AIOZ', address: '0x33d08D8C7a168333a85285a68C0042b39fC3741D', decimals: 18 },
+      { symbol: 'AKE', address: '0x2c3a8Ee94dDD97244a93Bc48298f97d2C412F7Db', decimals: 18 },
+      { symbol: 'axlUSDC', address: '0x4268B8F0B87b6Eae5d897996E6b845ddbD99Adf3', decimals: 6 },
+      { symbol: 'B2', address: '0x783c3f003f172c6Ac5AC700218a357d2D66Ee2a2', decimals: 18 },
+      { symbol: 'BLUAI', address: '0xed9Ae3DEF8d6F052971Bb8b6d1975FF267Cf9aaD', decimals: 18 },
+      { symbol: 'BSCX', address: '0x5Ac52EE5b2a633895292Ff6d8A89bB9190451587', decimals: 18 },
+      { symbol: 'BUSD', address: '0xe9e7CEA3DedcA5984780Bafc599bD69ADd087D56', decimals: 18 },
+      { symbol: 'C98', address: '0xaEC945e04baF28b135Fa7c640f624f8D90F1C3a6', decimals: 18 },
+      { symbol: 'CHEEMS', address: '0x0DF0587216a4a1bB7d5082fdc491d93d2dD4B413', decimals: 18 },
+      { symbol: 'COOKIE', address: '0xC0041EF357B183448B235a8Ea73Ce4E4eC8c265F', decimals: 18 },
+      { symbol: 'DAR', address: '0x23CE9e926048273eF83be0A3A8Ba9Cb6D45cd978', decimals: 6 },
+      { symbol: 'DEBIT', address: '0x66661c7229901F568F16BD1551b3bA826F83cE49', decimals: 18 },
+      { symbol: 'DGAI', address: '0x10D4183389e99233db3cc981c43443Ebd28Ebd5e', decimals: 18 },
+      { symbol: 'DOS', address: '0xB0f09ea9ae0515C3551080D4a745C8115aA30e37', decimals: 18 },
+      { symbol: 'EDU', address: '0xBdEAe1cA48894A1759A8374D63925f21f2Ee2639', decimals: 18 },
+      { symbol: 'ELIZAOS', address: '0xea17Df5Cf6D172224892B5477A16ACb111182478', decimals: 9 },
+      { symbol: 'ESPORTS', address: '0xF39e4b21c84e737Df08e2C3b32541d856f508E48', decimals: 18 },
+      { symbol: 'FET', address: '0x031b41e504677879370e9DBcF937283A8691Fa7f', decimals: 18 },
+      { symbol: 'FHE', address: '0xd55C9fB62E176a8Eb6968f32958FeFDD0962727E', decimals: 18 },
+      { symbol: 'FOLKS', address: '0xFF7F8F301F7A706E3CfD3D2275f5dc0b9EE8009B', decimals: 6 },
+      { symbol: 'FOREST', address: '0x11cf6bF6D87CB0EB9c294fd6CBFEC91EE3a1A7D0', decimals: 18 },
+      { symbol: 'FRAX', address: '0x90C97F71E18723b0Cf0dfa30ee176Ab653E89F40', decimals: 18 },
+      { symbol: 'GAIA', address: '0xd715cC968c288740028be20685263F43ED1E4837', decimals: 18 },
+      { symbol: 'GENIUS', address: '0x1F12B85aAC097E43Aa1555b2881E98a51090e9A6', decimals: 18 },
+      { symbol: 'GWEI', address: '0x30117E4bC17d7B044194b76A38365C53b72F7D49', decimals: 18 },
+      { symbol: 'HOLO', address: '0x1a5D7E4c3A7F940B240b7357a4bFED30D17f9497', decimals: 18 },
+      { symbol: 'IN', address: '0x61fac5F038515572d6F42d4BcB6B581642753D50', decimals: 18 },
+      { symbol: 'INJ', address: '0xa2B726B1145A4773F68593CF171187d8EBe4d495', decimals: 18 },
+      { symbol: 'KII', address: '0xEEC6574eAbBa52bac3f0277F2cD5Ac7e67197886', decimals: 18 },
+      { symbol: 'MERL', address: '0xa0c56a8c0692bD10B3fA8f8bA79Cf5332B7107F9', decimals: 18 },
+      { symbol: 'MYX', address: '0xD82544bf0dfe8385eF8FA34D67e6e4940CC63e16', decimals: 18 },
+      { symbol: 'ONE', address: '0x6bf62ca91e397B5A7d1D6bCe97D9092065d7A510', decimals: 18 },
+      { symbol: 'OPEN', address: '0xA227Cc36938f0c9E09CE0e64dfab226cad739447', decimals: 18 },
+      { symbol: 'PROM', address: '0xaF53d56ff99f1322515E54FdDE93FF8b3b7DAFd5', decimals: 18 },
+      { symbol: 'Q', address: '0xc07e1300dc138601FA6B0b59f8D0FA477e690589', decimals: 18 },
+      { symbol: 'SIGN', address: '0x868FCEd65edBF0056c4163515dD840e9f287A4c3', decimals: 18 },
+      { symbol: 'STABLE', address: '0x011EBe7d75E2C9D1E0bD0be0bEf5C36f0A90075F', decimals: 18 },
+      { symbol: 'U', address: '0xcE24439F2D9C6a2289F741120FE202248B666666', decimals: 18 },
+      { symbol: 'UAI', address: '0x3E5d4f8aee0D9B3082d5f6DA5D6e225D17ba9ea0', decimals: 18 },
+      { symbol: 'VAI', address: '0x4BD17003473389A42DAF6a0a729f6Fdb328BbBd7', decimals: 18 },
+      { symbol: 'VELO', address: '0xf486ad071f3bEE968384D2E39e2D8aF0fCf6fd46', decimals: 18 },
+      { symbol: 'VOOI', address: '0x876cEcb73c9ED1B1526F8e35C6a5a51a31BCF341', decimals: 18 },
+      { symbol: 'XAUt0', address: '0x21cAef8A43163Eea865baeE23b9C2E327696A3bf', decimals: 6 },
+      { symbol: 'XTER', address: '0x103071Da56e7cD95b415320760D6a0dDC4DA1ca5', decimals: 18 },
+      { symbol: 'ZEC', address: '0x1Ba42e5193dfA8B03D15dd1B86a3113bbBEF8Eeb', decimals: 18 },
     ],
   },
   avalanche: {
@@ -364,7 +612,11 @@ export const CHAINS = {
     chainId: 43114,
     native: 'AVAX',
     color: '#e84142',
-    rpcs: ['https://api.avax.network/ext/bc/C/rpc', 'https://avalanche-c-chain-rpc.publicnode.com', 'https://avalanche.drpc.org'],
+    rpcs: [
+      'https://api.avax.network/ext/bc/C/rpc',
+      'https://avalanche-c-chain-rpc.publicnode.com',
+      'https://avalanche.drpc.org',
+    ],
     explorer: 'https://snowtrace.io',
     sources: ['lifi', 'kyberswap', 'velora', 'oneinch', 'zerox'], // quoted live; Zerion and Uniswap left off until verified
     kyberName: 'avalanche',
@@ -396,6 +648,10 @@ export const CHAINS = {
       { symbol: 'QI', address: '0x8729438EB15e2C8B576fCc6AeCdA6A148776C0F5', decimals: 18 }, // BENQI
       // GHO (0xfc421aD3C883Bf9E7C4f42dE845C4e4405799e73) is real here but had no KyberSwap route from AVAX (twice,
       // 2026-11-24; about 82k GHO exist on Avalanche), so it is left out until it can be swapped.
+      // Added 2026-12-01 from the Uniswap, SushiSwap, PancakeSwap, Superchain, Arbitrum, Trader Joe and Monad token lists:
+      // each is on at least two lists, read on-chain (contract code, decimals) and priced from the native coin through
+      // KyberSwap (LI.FI on Ink) at about $20 and $200 with under 0.5% loss at both sizes.
+      { symbol: 'AAVE', address: '0x63a72806098Bd3D9520cC43356dD78afe5D386D9', decimals: 18 },
     ],
   },
 };
@@ -423,5 +679,5 @@ export function getChain(key) {
 }
 
 export function findToken(chainKey, symbol) {
-  return getChain(chainKey).tokens.find(t => t.symbol === symbol);
+  return getChain(chainKey).tokens.find((t) => t.symbol === symbol);
 }

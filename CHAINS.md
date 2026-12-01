@@ -8,6 +8,8 @@ EVM chain IDs and LayerZero V2 endpoint IDs for all chains in this DEX.
 |-------|-------------|--------|---------------|
 | Monad (default) | 143 | MON | 30390 |
 | Optimism | 10 | ETH | 30111 |
+| Ethereum | 1 | ETH | 30101 |
+| Arbitrum | 42161 | ETH | 30110 |
 | Ink | 57073 | ETH | — |
 | Base | 8453 | ETH | 30184 |
 | Unichain | 130 | ETH | 30320 |
