@@ -15,6 +15,11 @@ and **the logic behind it**. Full detail, tests and caveats are on the linked PR
 - Checked live through the app's own adapter code: BNB -> USDT and USDT -> CAKE quote through the router for all
   three sources, and the router calls simulate cleanly (USDT allowance simulated with a state override).
 - Not verified: a real BNB Chain swap through the live site. BNB output stays direct, as ETH output does on Base.
+- More BNB Chain RPCs to fall back on (`src/dex/chains.js`, `src/bridge.js`, `server/stargate.js`), eleven in all.
+  Each was checked on 2026-12-01 for chain id, block height, `eth_call`, `eth_estimateGas` and CORS from
+  bushido-dapp.onrender.com. Left out: binance.llamarpc.com, bsc.api.onfinality.io and bsc-pokt.nodies.app
+  (no answer), and bsc.meowrpc.com (refuses `eth_call`). `bsc.drpc.org` was rate-limited during the check;
+  it is kept last.
 
 ## Base swaps through the Bushido router (0x999777…)
 

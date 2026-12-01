@@ -27,7 +27,7 @@ const BRIDGE_CHAINS = {
   monad:    { chainId: 143,  label: 'Monad',    native: 'MON', explorer: 'https://monadvision.com',         rpcs: ['https://rpc.monad.xyz', 'https://monad-mainnet.drpc.org'] },
   arbitrum: { chainId: 42161, label: 'Arbitrum', native: 'ETH', explorer: 'https://arbiscan.io',             rpcs: ['https://arb1.arbitrum.io/rpc'] },
   avalanche:{ chainId: 43114, label: 'Avalanche',native: 'AVAX',explorer: 'https://snowtrace.io',            rpcs: ['https://api.avax.network/ext/bc/C/rpc'] },
-  bsc:      { chainId: 56,    label: 'BNB Chain',native: 'BNB', explorer: 'https://bscscan.com',              rpcs: ['https://bsc-dataseed.binance.org'] },
+  bsc:      { chainId: 56,    label: 'BNB Chain',native: 'BNB', explorer: 'https://bscscan.com',              rpcs: ['https://bsc-rpc.publicnode.com', 'https://bsc-dataseed.bnbchain.org', 'https://bsc-mainnet.public.blastapi.io', 'https://bsc-dataseed.binance.org', 'https://bsc-dataseed1.defibit.io', 'https://bsc-dataseed1.ninicoin.io', 'https://bsc-dataseed2.binance.org', 'https://bsc-dataseed3.binance.org', 'https://bsc-dataseed4.binance.org', 'https://1rpc.io/bnb', 'https://bsc.drpc.org'] },
   // Reached through Relay only (RPCs and explorers as in src/dex/chains.js)
   ink:      { chainId: 57073, label: 'Ink',      native: 'ETH', explorer: 'https://explorer.inkonchain.com',  rpcs: ['https://rpc-gel.inkonchain.com'] },
   unichain: { chainId: 130,   label: 'Unichain', native: 'ETH', explorer: 'https://uniscan.xyz',              rpcs: ['https://unichain.drpc.org', 'https://mainnet.unichain.org'] },
