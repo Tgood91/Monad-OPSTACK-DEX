@@ -3,6 +3,23 @@
 One short entry per merged pull request, newest first. Each says **what** changed
 and **the logic behind it**. Full detail, tests and caveats are on the linked PR.
 
+## 1inch and 0x through the Bushido router too (Base and BNB Chain)
+
+- On Base and BNB Chain, 1inch and 0x swaps now go through the router like KyberSwap, LI.FI and Velora:
+  `withBushido` wraps both adapters, and `ROUTED_AGGREGATORS` lists 1inch's Aggregation Router v6
+  (`0x111111125421cA6dc452d289314280a0f8842A65`) and 0x's AllowanceHolder (`0x0000000000001fF3684f28c67538d4D072C22734`),
+  both pre-approved on the router at deployment and present at the same address on both chains.
+- The app's 0.25% integrator fee is waived on these routed swaps (the router's 0.30% replaces it), as for the other
+  sources. Because 1inch and 0x are called through our server with our keys, the server only waives the fee when the
+  1inch `from` / 0x `taker` is a Bushido router (`feeWaived` and `BUSHIDO_ROUTER_TAKERS` in `server/fee.js`): a
+  wallet cannot ask for a fee-free quote. A test keeps the server's router list equal to the app's.
+- Monad: 1inch and 0x stay direct (not approved on the Monad router).
+- Checked live (2026-12-01) through the app's own wrapped adapters against the live server: Base ETH -> USDC and
+  USDC -> AERO, BNB Chain BNB -> USDT and USDT -> CAKE, for both sources, all simulate cleanly through the router
+  (token allowances simulated with a state override). The live server still had the old code, so those quotes
+  included the 0.25% fee; the fee-free path is covered by unit tests only.
+- Not verified: a real 1inch or 0x swap through the router.
+
 ## Monad swaps through the Bushido router (once the owner approves the aggregators)
 
 - On Monad, KyberSwap and LI.FI swaps can go through the owner's BushidoMonadRouter

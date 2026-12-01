@@ -22,7 +22,7 @@ const iface = new ethers.Interface(ROUTER_ABI);
 test("routingBlocker: only Base, only the three routed sources, never native output", () => {
   assert.equal(routingBlocker("base", "velora", ETH, USDC), null);
   assert.equal(routingBlocker("base", "lifi", USDC, ETH), "native output not routed");
-  assert.equal(routingBlocker("base", "zerox", USDC, ETH.address && { ...USDC }), "source not routed");
+  assert.equal(routingBlocker("base", "fusion", USDC, { ...USDC }), "source not routed");
   assert.equal(routingBlocker("avalanche", "velora", ETH, USDC), "no router on this chain");
 });
 
@@ -34,7 +34,7 @@ test("routingBlocker: BNB Chain uses the same router and the same three sources"
     assert.equal(ROUTED_AGGREGATORS.bsc[s], ROUTED_AGGREGATORS.base[s]);
     assert.equal(routingBlocker("bsc", s, BNB, USDT), null);
   }
-  assert.equal(routingBlocker("bsc", "oneinch", BNB, USDT), "source not routed");
+  assert.equal(routingBlocker("bsc", "fusion", BNB, USDT), "source not routed");
   assert.equal(routingBlocker("bsc", "velora", USDT, BNB), "native output not routed");
 });
 
@@ -213,4 +213,29 @@ test("Monad: BushidoMonadRouter fee math and executeExternalSwap encoding", asyn
   assert.equal(d.args[0], ROUTED_AGGREGATORS.monad.lifi);
   assert.equal(d.args[1], ethers.ZeroAddress);
   assert.equal(d.args[3], 1000n);
+});
+
+test("1inch and 0x route through the router on Base and BNB Chain", () => {
+  for (const chain of ["base", "bsc"]) {
+    assert.equal(ROUTED_AGGREGATORS[chain].oneinch, "0x111111125421cA6dc452d289314280a0f8842A65");
+    assert.equal(ROUTED_AGGREGATORS[chain].zerox, "0x0000000000001fF3684f28c67538d4D072C22734");
+    assert.equal(routingBlocker(chain, "oneinch", ETH, USDC), null);
+    assert.equal(routingBlocker(chain, "zerox", ETH, USDC), null);
+  }
+});
+
+test("server fee waiver: only for a Bushido router taker, and the router list matches the app's", async () => {
+  const { feeWaived, BUSHIDO_ROUTER_TAKERS } = await import("../server/fee.js");
+  const { zeroxParams } = await import("../server/zerox.js");
+  for (const a of Object.values(BUSHIDO_ROUTERS)) assert.ok(BUSHIDO_ROUTER_TAKERS.has(a.toLowerCase()));
+  assert.equal(BUSHIDO_ROUTER_TAKERS.size, new Set(Object.values(BUSHIDO_ROUTERS).map((a) => a.toLowerCase())).size);
+  assert.equal(feeWaived("1", BUSHIDO_ROUTERS.base), true);
+  assert.equal(feeWaived(true, BUSHIDO_ROUTERS.monad), true);
+  assert.equal(feeWaived("1", USER), false); // a wallet cannot ask for a fee-free quote
+  assert.equal(feeWaived(undefined, BUSHIDO_ROUTERS.base), false);
+  const q = { chainId: "8453", sellToken: USDC.address, buyToken: ETH.address, sellAmount: "1000000" };
+  const env = { FEE_BPS: "25" };
+  assert.doesNotMatch(zeroxParams({ ...q, taker: BUSHIDO_ROUTERS.base, noFee: "1" }, env).query, /swapFeeBps/);
+  assert.match(zeroxParams({ ...q, taker: USER, noFee: "1" }, env).query, /swapFeeBps=25/);
+  assert.match(zeroxParams({ ...q, taker: BUSHIDO_ROUTERS.base }, env).query, /swapFeeBps=25/);
 });

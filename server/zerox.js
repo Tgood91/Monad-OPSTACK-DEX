@@ -7,7 +7,7 @@
 // the app used before, still honoured so an existing Render setting keeps working).
 
 const UPSTREAM = "https://api.0x.org/swap/allowance-holder/quote";
-import { zeroxFeeParams } from "./fee.js";
+import { zeroxFeeParams, feeWaived } from "./fee.js";
 const CHAINS = new Set([1, 10, 56, 130, 137, 143, 8453, 42161, 43114, 57073]);
 const ADDR = /^0x[0-9a-fA-F]{40}$/;
 // 0x rejects very low placeholder addresses as `taker`; used only when no wallet is connected.
@@ -33,8 +33,9 @@ export function zeroxParams(q, env = process.env) {
     sellAmount: String(q.sellAmount),
     taker,
     // Bushido integrator fee (server/fee.js): FEE_RECIPIENT / FEE_BPS env,
-    // collected in the buy token. Empty object when FEE_BPS=0.
-    ...zeroxFeeParams(q.buyToken, env),
+    // collected in the buy token. Empty object when FEE_BPS=0, or when the taker is a
+    // Bushido router that takes its own fee (noFee=1).
+    ...(feeWaived(q.noFee, taker) ? {} : zeroxFeeParams(q.buyToken, env)),
   });
   return { query: p.toString() };
 }

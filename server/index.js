@@ -616,11 +616,11 @@ app.post("/api/zerion/quote", async (req, res) => {
 // POST /api/oneinch/swap — { chainId, src, dst, amountAtomic, from, slippageBps }
 app.post("/api/oneinch/quote", async (req, res) => {
   try {
-    const { chainId, src, dst, amountAtomic } = req.body || {};
+    const { chainId, src, dst, amountAtomic, from, noFee } = req.body || {};
     if (!chainId || !src || !dst || !amountAtomic) {
       return res.status(400).json({ error: "missing params" });
     }
-    res.json(await oneinchQuote({ chainId, src, dst, amountAtomic }));
+    res.json(await oneinchQuote({ chainId, src, dst, amountAtomic, from, noFee }));
   } catch (e) {
     res.status(502).json({ error: String(e.message).slice(0, 200) });
   }
@@ -628,11 +628,11 @@ app.post("/api/oneinch/quote", async (req, res) => {
 
 app.post("/api/oneinch/swap", async (req, res) => {
   try {
-    const { chainId, src, dst, amountAtomic, from, slippageBps } = req.body || {};
+    const { chainId, src, dst, amountAtomic, from, slippageBps, noFee } = req.body || {};
     if (!chainId || !src || !dst || !amountAtomic || !from) {
       return res.status(400).json({ error: "missing params" });
     }
-    res.json(await oneinchSwap({ chainId, src, dst, amountAtomic, from, slippageBps }));
+    res.json(await oneinchSwap({ chainId, src, dst, amountAtomic, from, slippageBps, noFee }));
   } catch (e) {
     res.status(502).json({ error: String(e.message).slice(0, 200) });
   }

@@ -267,7 +267,9 @@ const Fusion = {
 // 1inch uses Bearer auth, which the vault surrogate pattern handles cleanly.
 // Router fallback addresses live in CHAINS[chainKey].routers for Base.
 const OneInch = {
-  async quote(chainKey, tokenIn, tokenOut, amountInWei, wallet) {
+  // opts { taker, noFee }: routed through the Bushido router (src/dex/bushido-router.js). The server waives the
+  // integrator fee only when `from` is a Bushido router (server/fee.js feeWaived).
+  async quote(chainKey, tokenIn, tokenOut, amountInWei, wallet, _slippageBps, opts = {}) {
     const id = CHAINS[chainKey].chainId;
     const src = tokenIn.isNative ? NATIVE_SENTINEL : tokenIn.address;
     let r;
@@ -275,7 +277,7 @@ const OneInch = {
       r = await fetch('/api/oneinch/quote', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chainId: id, src, dst: tokenOut.address, amountAtomic: amountInWei.toString() }),
+        body: JSON.stringify({ chainId: id, src, dst: tokenOut.address, amountAtomic: amountInWei.toString(), ...(opts.noFee ? { from: opts.taker, noFee: true } : {}) }),
       });
     } catch { return null; }
     if (!r.ok) throw new Error(await serverReason(r));
@@ -283,7 +285,7 @@ const OneInch = {
     if (!j?.amountOut) return null;
     return { source: 'oneinch', amountOut: BigInt(j.amountOut), raw: { ...j, chainKey, tokenIn, tokenOut, amountInWei: amountInWei.toString() } };
   },
-  async buildTx(q, wallet, slippageBps) {
+  async buildTx(q, wallet, slippageBps, _signer, opts = {}) {
     const { chainKey, tokenIn, tokenOut, amountInWei } = q.raw;
     const id = CHAINS[chainKey].chainId;
     const src = tokenIn.isNative ? NATIVE_SENTINEL : tokenIn.address;
@@ -292,7 +294,7 @@ const OneInch = {
       r = await fetch('/api/oneinch/swap', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chainId: id, src, dst: tokenOut.address, amountAtomic: amountInWei, from: wallet, slippageBps: slippageBps ?? 50 }),
+        body: JSON.stringify({ chainId: id, src, dst: tokenOut.address, amountAtomic: amountInWei, from: wallet, slippageBps: slippageBps ?? 50, ...(opts.noFee ? { noFee: true } : {}) }),
       });
     } catch { throw new Error('1inch swap build failed'); }
     if (!r.ok) throw new Error('1inch swap build failed');
@@ -306,11 +308,14 @@ const OneInch = {
 // 0x v2 needs a header that 0x's CORS rules block in browsers, so the call (and the
 // key) live on the server: /api/zerox/quote (server/zerox.js).
 const ZeroX = {
-  async quote(chainKey, tokenIn, tokenOut, amountInWei, wallet) {
+  // opts { taker, noFee }: routed through the Bushido router; the quote is built for the router as taker and the
+  // server waives the integrator fee only for a Bushido router taker (server/fee.js feeWaived).
+  async quote(chainKey, tokenIn, tokenOut, amountInWei, wallet, _slippageBps, opts = {}) {
     const id = CHAINS[chainKey].chainId;
     const sell = tokenIn.isNative ? NATIVE_SENTINEL : tokenIn.address;
     const qs = new URLSearchParams({ chainId: String(id), sellToken: sell, buyToken: tokenOut.address, sellAmount: amountInWei.toString() });
     if (wallet) qs.set('taker', wallet);
+    if (opts.noFee) qs.set('noFee', '1');
     let r;
     try { r = await fetch(`/api/zerox/quote?${qs}`); } catch { return null; }
     if (!r.ok) throw new Error(await serverReason(r));
@@ -497,9 +502,9 @@ export const ADAPTERS = {
   lifi: withBushido('lifi', Lifi),
   velora: withBushido('velora', Velora),
   coinbase: Coinbase,
-  oneinch: OneInch,
+  oneinch: withBushido('oneinch', OneInch),
   fusion: Fusion,
-  zerox: ZeroX,
+  zerox: withBushido('zerox', ZeroX),
   zerion: Zerion,
 };
 

@@ -39,12 +39,16 @@ export const ROUTED_AGGREGATORS = {
     kyberswap: '0x6131B5fae19EA4f9D964eAc0408E4408b66337b5', // MetaAggregationRouterV2
     lifi: '0x1231DEB6f5749EF6cE6943a275A1D3E7486F4EaE', // LI.FI Diamond
     velora: '0x6A000F20005980200259B80c5102003040001068', // Augustus v6.2
+    oneinch: '0x111111125421cA6dc452d289314280a0f8842A65', // 1inch Aggregation Router v6 (spender = router)
+    zerox: '0x0000000000001fF3684f28c67538d4D072C22734', // 0x AllowanceHolder (exec target and spender)
   },
   // Same contracts on BNB Chain (code checked on-chain; each approved on the BNB router; Odos switched off there).
   bsc: {
     kyberswap: '0x6131B5fae19EA4f9D964eAc0408E4408b66337b5',
     lifi: '0x1231DEB6f5749EF6cE6943a275A1D3E7486F4EaE',
     velora: '0x6A000F20005980200259B80c5102003040001068',
+    oneinch: '0x111111125421cA6dc452d289314280a0f8842A65',
+    zerox: '0x0000000000001fF3684f28c67538d4D072C22734',
   },
   // Monad: KyberSwap's usual router; LI.FI's Monad diamond is a different address (from a live LI.FI quote,
   // 2026-12-01). Velora does not support Monad. Both must be approved on the router by the owner; until then
