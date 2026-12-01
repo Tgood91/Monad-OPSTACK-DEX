@@ -3,6 +3,19 @@
 One short entry per merged pull request, newest first. Each says **what** changed
 and **the logic behind it**. Full detail, tests and caveats are on the linked PR.
 
+## BNB Chain swaps through the Bushido router too
+
+- On BNB Chain, KyberSwap, LI.FI and Velora swaps now go through the router as on Base
+  (`src/dex/bushido-router.js`: `BUSHIDO_ROUTERS.bsc`, `ROUTED_AGGREGATORS.bsc`). Same flow, fee and fallbacks.
+- The BNB Chain router is at the same address, `0x99977791B2634b669967CeDe05D213fe555b3546`: deployed 2026-12-01 with
+  the Base CREATE2 salt and byte-identical implementation (`0xecdD838b…8ee0`) and virtue registry
+  (`0x36dA6719…4186`), all verified on BscScan. Owner `0xBA39…b111`, treasury `0xd001…1745`, 0.30%.
+- The three aggregators have the same addresses on BNB Chain (code checked on-chain) and are approved on the router.
+  The Base Odos address (empty on BNB Chain) was switched off on the router by the owner.
+- Checked live through the app's own adapter code: BNB -> USDT and USDT -> CAKE quote through the router for all
+  three sources, and the router calls simulate cleanly (USDT allowance simulated with a state override).
+- Not verified: a real BNB Chain swap through the live site. BNB output stays direct, as ETH output does on Base.
+
 ## Base swaps through the Bushido router (0x999777…)
 
 - On Base, KyberSwap, LI.FI and Velora swaps now go through the owner's router
