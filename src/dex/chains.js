@@ -11,8 +11,11 @@ export const CHAINS = {
     chainId: 8453,
     native: 'ETH',
     color: '#0052ff',
-    // Checked 2026-11-05: developer-access-mainnet.base.org unreachable, 1rpc.io/base erroring.
-    rpcs: ['https://mainnet.base.org', 'https://base.api.pocket.network', 'https://base.drpc.org'],
+    // Checked 2026-11-30 with eth_blockNumber and a CORS preflight from bushido-dapp.onrender.com: all five answer and
+    // allow the site. Left out: base-pokt.nodies.app (no CORS; server lists only), base.llamarpc.com (525),
+    // developer-access-mainnet.base.org (no answer), base.meowrpc.com (no eth_call), 1rpc.io/base and
+    // base.api.onfinality.io/public (rate-limited without a key).
+    rpcs: ['https://mainnet.base.org', 'https://base.api.pocket.network', 'https://base.drpc.org', 'https://base-rpc.publicnode.com', 'https://base-mainnet.public.blastapi.io'],
     explorer: 'https://basescan.org',
     // Aggregator router contracts on Base (reference only; not read by the code:
     // swaps use the `to` address each source's API returns).

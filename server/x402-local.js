@@ -20,7 +20,14 @@ import { ethers } from "ethers";
 
 export const BASE_CHAIN_ID = 8453;
 // Same list and order as src/dex/chains.js (Base), checked there on 2026-11-05.
-export const BASE_RPCS = ["https://mainnet.base.org", "https://base.api.pocket.network", "https://base.drpc.org"];
+export const BASE_RPCS = [
+  "https://mainnet.base.org",
+  "https://base.api.pocket.network",
+  "https://base.drpc.org",
+  "https://base-rpc.publicnode.com",
+  "https://base-mainnet.public.blastapi.io",
+  "https://base-pokt.nodies.app",
+];
 const KEY = /^0x[0-9a-fA-F]{64}$/;
 const ADDR = /^0x[0-9a-fA-F]{40}$/;
 const NONCE = /^0x[0-9a-fA-F]{64}$/;

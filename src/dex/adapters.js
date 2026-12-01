@@ -8,6 +8,7 @@
 import { ethers } from 'ethers';
 import { CHAINS, NATIVE_SENTINEL, QUOTE_TIMEOUT_MS } from './chains.js';
 import { FEE_RECIPIENT, FEE_BPS, FEE_ENABLED } from './fee.js';
+import { withBushido } from './bushido-router.js';
 
 const ZERO = '0x0000000000000000000000000000000000000000';
 
@@ -165,13 +166,14 @@ const KyberSwap = {
     if (!rs?.amountOut) return null;
     return { source: 'kyberswap', amountOut: BigInt(rs.amountOut), amountOutUsd: parseFloat(rs.amountOutUsd || 0), gasUsd: parseFloat(rs.gasUsd || 0), raw: rs };
   },
-  async buildTx(q, wallet, slippageBps) {
+  // opts.noFee: routed through the Bushido router, whose own fee replaces the integrator fee (src/dex/bushido-router.js).
+  async buildTx(q, wallet, slippageBps, _signer, opts = {}) {
     const name = CHAINS[q.chainKey].kyberName;
     const r = await (await fetch(`https://aggregator-api.kyberswap.com/${name}/api/v1/route/build`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', ...KYBER_HEADERS },
       body: JSON.stringify({ routeSummary: q.raw, sender: wallet, recipient: wallet, slippageTolerance: slippageBps, deadline: Math.floor(Date.now() / 1000) + 1200,
         // Bushido integrator fee (src/dex/fee.js): taken from the input token, in bps.
-        ...(FEE_ENABLED ? { chargeFeeBy: 'currency_in', isInBps: true, feeAmount: FEE_BPS, feeReceiver: FEE_RECIPIENT } : {}) }),
+        ...(FEE_ENABLED && !opts.noFee ? { chargeFeeBy: 'currency_in', isInBps: true, feeAmount: FEE_BPS, feeReceiver: FEE_RECIPIENT } : {}) }),
     })).json();
     const tx = r?.data;
     if (!tx?.data || !tx?.routerAddress) throw new Error('KyberSwap build failed');
@@ -202,20 +204,20 @@ const Lifi = {
 
 /* ================= Velora / ParaSwap (keyless) ================= */
 const Velora = {
-  async quote(chainKey, tokenIn, tokenOut, amountInWei) {
+  async quote(chainKey, tokenIn, tokenOut, amountInWei, _wallet, _slippageBps, opts = {}) {
     const id = CHAINS[chainKey].chainId;
     const src = tokenIn.isNative ? NATIVE_SENTINEL : tokenIn.address;
     let url = `https://api.paraswap.io/prices?network=${id}&srcToken=${src}&destToken=${tokenOut.address}&amount=${amountInWei.toString()}&side=SELL&version=6.2`;
     // Bushido partner fee (src/dex/fee.js). `partner` is only a label; Velora pays out to
     // `partnerAddress`. The fee goes in the quote too so the shown price already includes it.
-    if (FEE_ENABLED) url += `&partner=${FEE_RECIPIENT}&partnerAddress=${FEE_RECIPIENT}&partnerFeeBps=${FEE_BPS}`;
+    if (FEE_ENABLED && !opts.noFee) url += `&partner=${FEE_RECIPIENT}&partnerAddress=${FEE_RECIPIENT}&partnerFeeBps=${FEE_BPS}`;
     if (chainKey === 'unichain') url += `&srcDecimals=${tokenIn.decimals}&destDecimals=${tokenOut.decimals}`;
     const r = await (await fetch(url)).json();
     const pr = r?.priceRoute;
     if (!pr?.destAmount) return null;
     return { source: 'velora', amountOut: BigInt(pr.destAmount), amountOutUsd: parseFloat(pr.destUSD || 0), gasUsd: parseFloat(pr.gasCostUSD || 0), raw: pr };
   },
-  async buildTx(q, wallet, slippageBps) {
+  async buildTx(q, wallet, slippageBps, _signer, opts = {}) {
     const id = CHAINS[q.chainKey].chainId;
     const r = await (await fetch(`https://api.paraswap.io/transactions/${id}?ignoreChecks=true`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -226,7 +228,7 @@ const Velora = {
         priceRoute: q.raw, userAddress: wallet, receiver: wallet, slippage: slippageBps,
         // Bushido partner fee (src/dex/fee.js): Velora keeps 15%, and isDirectFeeTransfer sends
         // the other 85% to partnerAddress inside this swap (no Fee Claimer step).
-        ...(FEE_ENABLED ? { partner: FEE_RECIPIENT, partnerAddress: FEE_RECIPIENT, partnerFeeBps: FEE_BPS, isDirectFeeTransfer: true } : {}),
+        ...(FEE_ENABLED && !opts.noFee ? { partner: FEE_RECIPIENT, partnerAddress: FEE_RECIPIENT, partnerFeeBps: FEE_BPS, isDirectFeeTransfer: true } : {}),
       }),
     })).json();
     if (!r?.data) throw new Error('Velora build failed' + (r?.error ? ': ' + String(r.error).slice(0, 60) : ''));
@@ -490,9 +492,10 @@ export const ADAPTERS = {
   aerodrome: Aerodrome,
   velodrome: Velodrome,
   uniswap: Uniswap,
-  kyberswap: KyberSwap,
-  lifi: Lifi,
-  velora: Velora,
+  // Base swaps from these three go through the Bushido router when it is open (src/dex/bushido-router.js).
+  kyberswap: withBushido('kyberswap', KyberSwap),
+  lifi: withBushido('lifi', Lifi),
+  velora: withBushido('velora', Velora),
   coinbase: Coinbase,
   oneinch: OneInch,
   fusion: Fusion,

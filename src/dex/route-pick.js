@@ -51,7 +51,9 @@ export function preferenceLabel(choice) {
 }
 
 /** The fee line for a quote's details. */
-export function feeLine(source) {
+export function feeLine(source, bushido) {
+  // Routed through the Bushido router: its fee (virtue-discounted) replaces the integrator fee.
+  if (bushido) return `${pct(bushido.feeBps)} Bushido router fee, already included in this quote`;
   if (FEE_ENABLED && FEE_SOURCES.has(source)) return `${pct(FEE_BPS)} Bushido fee, already included in this quote`;
   return 'No Bushido fee on this route';
 }

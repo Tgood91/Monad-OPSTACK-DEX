@@ -21,7 +21,7 @@ import {
 
 /* ---------------- config ---------------- */
 const BRIDGE_CHAINS = {
-  base:     { chainId: 8453, label: 'Base',     native: 'ETH', explorer: 'https://basescan.org',            rpcs: ['https://mainnet.base.org', 'https://base.api.pocket.network', 'https://base.drpc.org'] },
+  base:     { chainId: 8453, label: 'Base',     native: 'ETH', explorer: 'https://basescan.org',            rpcs: ['https://mainnet.base.org', 'https://base.api.pocket.network', 'https://base.drpc.org', 'https://base-rpc.publicnode.com', 'https://base-mainnet.public.blastapi.io'] },
   optimism: { chainId: 10,   label: 'Optimism', native: 'ETH', explorer: 'https://optimistic.etherscan.io', rpcs: ['https://mainnet.optimism.io', 'https://optimism.drpc.org'] },
   ethereum: { chainId: 1,    label: 'Ethereum', native: 'ETH', explorer: 'https://etherscan.io',            rpcs: ['https://eth.drpc.org', 'https://ethereum-rpc.publicnode.com'] },
   monad:    { chainId: 143,  label: 'Monad',    native: 'MON', explorer: 'https://monadvision.com',         rpcs: ['https://rpc.monad.xyz', 'https://monad-mainnet.drpc.org'] },

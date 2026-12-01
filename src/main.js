@@ -19,7 +19,7 @@ import { quoteAll, buildTxFor } from './dex/engine.js';
 import { pickRoute, preferenceLabel, feeLine } from './dex/route-pick.js';
 import {
   getAddress, isConnected, getChainKey, getSigner, getWalletEthersProvider,
-  getReadProvider, getTokenBalance, getAllowance, approveToken, simulateTx,
+  getReadProvider, getTokenBalance, getAllowance, approveToken, simulateTx, gasLimitFor,
   switchNetwork, formatAddress, subscribeToAccountChanges, subscribeToNetworkChanges,
   openConnect,
 } from './utils/web3.js';
@@ -303,7 +303,7 @@ function renderQuotes(tIn, tOut, amtStr, partial = false) {
     const q = r.quote;
     const isBest = r === quotes.best, isSel = q === selectedQuote;
     list += `<div class="qr${isBest ? ' winner' : ''}${isSel ? ' selected' : ''}" data-src="${r.source}">
-      <span class="qsrc">${m.label}<span class="tag">${m.tag}${q.raw?.kind ? ' · ' + q.raw.kind : ''}</span></span>
+      <span class="qsrc">${m.label}<span class="tag">${m.tag}${q.raw?.kind ? ' · ' + q.raw.kind : ''}${q.bushido ? ' · via Bushido' : ''}</span></span>
       <span class="qout">${fmtAmount(q.amountOut, tOut.decimals)} ${tOut.symbol}${q.amountOutUsd ? `<span class="usd">${fmtUsd(q.amountOutUsd)}</span>` : ''}</span>
       <span>${isBest ? '<span class="qbadge">BEST</span>' : ''}</span></div>`;
   }
@@ -335,7 +335,7 @@ function renderQuotes(tIn, tOut, amtStr, partial = false) {
   detail.innerHTML = `<div class="detail-grid">
     <span class="k">Rate</span><span class="v">1 ${tIn.symbol} ≈ ${rate.toLocaleString(undefined, { maximumFractionDigits: 6 })} ${tOut.symbol}</span>
     <span class="k">Min received</span><span class="v">${fmtAmount(minOut, tOut.decimals)} ${tOut.symbol}</span>
-    <span class="k">Fee</span><span class="v">${feeLine(q.source)}</span>
+    <span class="k">Fee</span><span class="v">${feeLine(q.source, q.bushido)}</span>
     <span class="k">Est. gas</span><span class="v">${q.gasless ? 'None (resolvers pay)' : q.gasUsd > 0 ? (q.gasUsd < 0.01 ? '< $0.01' : fmtUsd(q.gasUsd)) : '—'}</span>
   </div>`;
 
@@ -402,7 +402,7 @@ async function checkApproval() {
     const al = await getAllowance(q.tokenIn.address, getAddress(), tx.spender, chainKey);
     if (al < q.amountInWei) {
       approveBtn.style.display = 'block';
-      approveBtn.textContent = `Approve ${q.tokenIn.symbol} for ${SOURCE_META[q.source].label}`;
+      approveBtn.textContent = `Approve ${q.tokenIn.symbol} for ${q.bushido ? 'Bushido router' : SOURCE_META[q.source].label}`;
       swapBtn.disabled = true;
       swapBtn.textContent = 'Approve first';
     } else {
@@ -519,8 +519,10 @@ $('swapBtn').onclick = async () => {
     if (!sim.ok) { renderSafety(q, 'bad', sim.reason); throw new Error('Simulation reverted — quote is stale or liquidity moved. ' + sim.reason); }
     renderSafety(q, 'ok');
 
+    // Gas from our public RPC, not the wallet's: some wallet RPCs answer eth_estimateGas with a rate-limit message.
+    const gasLimit = await gasLimitFor({ to: tx.to, data: tx.data, value: tx.value, from: getAddress() });
     showLoading('Awaiting signature…');
-    const sent = await signer.sendTransaction({ to: tx.to, data: tx.data, value: tx.value });
+    const sent = await signer.sendTransaction({ to: tx.to, data: tx.data, value: tx.value, ...(gasLimit ? { gasLimit } : {}) });
     const ex = getChain(chainKey).explorer;
     showLoading(`Confirming… <a href="${ex}/tx/${sent.hash}" target="_blank">view</a>`);
     const rc = await sent.wait();

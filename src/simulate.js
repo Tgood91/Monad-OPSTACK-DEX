@@ -43,3 +43,21 @@ export async function runSimulation(providers, { to, data, value, from }) {
     reason: `couldn't check this right now (${lastRefusal.slice(0, 60)}). Nothing was sent. Please try again.`,
   };
 }
+
+/**
+ * Gas limit from our public RPCs (20% headroom), so the wallet is handed a ready number. Some wallets' own RPCs
+ * answer eth_estimateGas with a rate-limit object instead of a number ("exceeded your limit of 5 requests per
+ * minute"), which ethers rejects as "invalid numeric value". Returns null if no provider answers: the wallet then
+ * estimates as before.
+ */
+export async function publicGasLimit(providers, { to, data, value, from }) {
+  for (const p of providers) {
+    try {
+      const g = await p.estimateGas({ to, data, value: value ?? 0n, from });
+      if (typeof g === 'bigint' && g > 0n) return (g * 12n) / 10n;
+    } catch {
+      /* this RPC couldn't answer (or the call would revert): ask the next one */
+    }
+  }
+  return null;
+}

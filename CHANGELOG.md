@@ -3,6 +3,53 @@
 One short entry per merged pull request, newest first. Each says **what** changed
 and **the logic behind it**. Full detail, tests and caveats are on the linked PR.
 
+## Base swaps through the Bushido router (0x999777…)
+
+- On Base, KyberSwap, LI.FI and Velora swaps now go through the owner's router
+  `0x99977791B2634b669967CeDe05D213fe555b3546` (BushidoBaseAggregatorRouter, UUPS proxy, verified on Basescan)
+  instead of straight to the aggregator. New module `src/dex/bushido-router.js`, tests in `test/bushido-router.test.js`.
+- How: the app reads the router (paused, aggregator approved, `effectiveFeeBps(wallet)`), quotes the aggregator for
+  the amount after the router's fee with the router as sender and receiver, checks the built call targets the
+  expected aggregator with the right ETH value, and sends `executeSwap(...)` to the router. The wallet approves the
+  router, not the aggregator. The router takes its fee to its treasury, enforces the minimum output and pays the user.
+- Fees: on routed swaps the app's own 0.25% integrator fee is switched off, and the router's fee applies instead
+  (0.30% base, lowered by the virtue score, paid to treasury `0xd0013e8944008CdA7CA8e81b3ACC0f9438871745`). The fee
+  line and the quote row ("via Bushido") say so.
+- Falls back to the direct route when: no wallet is connected yet, the router is paused or has not approved that
+  aggregator, the router cannot be read, the output is native ETH, or the chain is not Base. Kill switch:
+  `BUSHIDO_ROUTING_ENABLED` in the module.
+- Checked live (2026-12-01) through the app's own adapter code: all three sources quote through the router for
+  ETH -> USDC and USDC -> AERO, and the ETH -> USDC router calls dry-run cleanly from the owner's wallet.
+- Not verified: a real swap sent through the live site after this change. The ERC-20 input path was not dry-run
+  here (the test wallet has not approved the router); the same contract code was proven with a real USDC -> WETH
+  swap on an earlier deployment.
+
+## Gas estimate from our RPCs, not the wallet's
+
+- Swaps and approvals now estimate gas on our public RPC (with 20% headroom) and hand the wallet a ready
+  `gasLimit` (`publicGasLimit` in `src/simulate.js`, `gasLimitFor` in `src/utils/web3.js`, used in `src/main.js`
+  and `approveToken`). If our RPC cannot answer, the wallet estimates as before.
+- Why: the owner's Velora and KyberSwap swaps on Base failed after a clean dry-run with `invalid numeric value
+  (argument="%response", value={ "message": "You have exceeded your limit of 5 requests per minute…" })`. ethers
+  asked the wallet's own RPC for `eth_estimateGas`, and it answered with a rate-limit object instead of a number.
+  The dry-run already used our RPC; this makes the send step follow the same rule.
+- Not verified: a real swap with a wallet after this change (unit tests only). The wallet's RPC still picks the
+  nonce and fees; if it rate-limits those too, the error can come back.
+
+## More Base RPCs to fall back on
+
+- Base now has five browser RPCs (`src/dex/chains.js`, `src/bridge.js`): added `base-rpc.publicnode.com` and
+  `base-mainnet.public.blastapi.io` after `mainnet.base.org`, `base.api.pocket.network` and `base.drpc.org`.
+  The server lists (`server/x402-local.js` settler reads, `server/stargate.js` quote calls) get those plus
+  `base-pokt.nodies.app`.
+- Why: `mainnet.base.org` cuts callers off at 25 requests per second; more fallbacks mean fewer failed reads.
+- Each was checked on 2026-11-30 with `eth_blockNumber` and a CORS preflight from this site's origin.
+  `base-pokt.nodies.app` sends no CORS header, so it is server-only. Left out of the owner's list: `base.llamarpc.com`
+  (525), `developer-access-mainnet.base.org` (no answer), `base.meowrpc.com` (no `eth_call`), `1rpc.io/base` and
+  `base.api.onfinality.io/public` (need a key / rate-limited).
+- Not verified: a real browser session on the live site using the new RPCs (only the list order changed; the
+  fallback code is unchanged).
+
 ## One URL: the Bushido sites under bushido-dapp.onrender.com
 
 - The dApp server now proxies the other Render sites under path prefixes: `/dojo/` (Dojo hub), `/meta/` (badge and
