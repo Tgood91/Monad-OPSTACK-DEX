@@ -3,6 +3,27 @@
 One short entry per merged pull request, newest first. Each says **what** changed
 and **the logic behind it**. Full detail, tests and caveats are on the linked PR.
 
+## Ethereum and Arbitrum swaps, and 166 more coins across eight chains
+
+- **New swap chains: Ethereum (1) and Arbitrum (42161)** in `src/dex/chains.js`, with wallet networks in
+  `src/config.js` and a first Bushido-panel amount in `src/bushido-swap.js`. RPCs checked 2026-12-01 (chain id, block
+  height, `eth_call`, `eth_estimateGas`, CORS from the live site): 4 for Ethereum, 6 for Arbitrum.
+- Sources there: KyberSwap, LI.FI, Velora, 1inch and 0x, each quoted live (0.01 ETH -> USDC, all within 0.5%).
+  Zerion refused (the test wallet holds no ETH there), Coinbase has no key, and the app's Uniswap adapter does not
+  cover these chains, so they are left off. There is no Bushido router on these chains yet, so swaps go direct.
+- **Coins:** candidates came from the Uniswap, SushiSwap, PancakeSwap (Ethereum, Arbitrum, Base and BNB Chain),
+  Superchain, Arbitrum, Trader Joe and Monad token lists. A coin was kept only if it is on at least two lists for that
+  chain, the lists agree on its decimals, it has contract code with those decimals on-chain, and it prices from the
+  native coin through KyberSwap (LI.FI on Ink) at about $20 and $200 with under 0.5% loss at both sizes (loosened from
+  0.25% at the larger size on the owner's request). Tokenised stocks, funds, vault shares and LP tokens are left out,
+  and so is any coin whose symbol already exists on that chain.
+- Added: Ethereum 84, BNB Chain 45, Arbitrum 19, Optimism 7, Base 6, Unichain 3, Ink 1, Avalanche 1 (Monad none).
+- `npm run verify:chains` passes on Ethereum and Arbitrum. Two tests assumed the old table (Ethereum as an unsupported
+  chain; "118 coins on Base"); they now use Polygon and the live count.
+- Not verified: a real swap on Ethereum or Arbitrum, and a real swap of any of the new coins. The liquidity check is a
+  quote at one moment; a coin can thin out later. Some coins have quirks the router handles but quotes may not show,
+  for example PAXG charges a small transfer fee.
+
 ## 1inch and 0x through the Bushido router too (Base and BNB Chain)
 
 - On Base and BNB Chain, 1inch and 0x swaps now go through the router like KyberSwap, LI.FI and Velora:

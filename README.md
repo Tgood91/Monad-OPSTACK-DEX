@@ -44,7 +44,7 @@ burner pays the Base gas to collect Agent payments; the USDC goes from the payer
 
 | Tab | What it does |
 |---|---|
-| **Swap** | Same-chain swaps on 7 chains. Quotes from up to 10 sources, ranked by output. The app opens on **Base** with 0.01 ETH → USDC prefilled. |
+| **Swap** | Same-chain swaps on 9 chains. Quotes from up to 10 sources, ranked by output. The app opens on **Base** with 0.01 ETH → USDC prefilled. |
 | **Bridge** | Cross-chain transfers through NEAR Intents, Stargate V2, Relay and Aori, with a live **health strip** that shows which routes are working. Also **⛽ Get gas**: turn USDC on one chain into native gas (MON, ETH) on another. |
 | **Intel** | Ask about DEX routing and get a structured answer (query, table, chart) from live data (DeFi Llama, GeckoTerminal). A question it can't answer gets a plain "can't answer that", never made-up figures. |
 | **Bushido** | Your **Dojo** card (pass, warrior, garden), the 7 virtue scores, the Seykota trend signal and a **gated swap panel** that works on any chain. |
@@ -74,8 +74,8 @@ Android app in Kotlin ([Bushido-dApp-android](https://github.com/Tgood91/Bushido
 
 ## Chains and coins
 
-Swap chains: **Base (default)**, Monad, Optimism, Ink, Unichain, **BNB Chain** and **Avalanche**. Ethereum is also configured so the wallet can
-switch to it for Merkl claims. Bridge chains and which provider covers each are in [CHAINS.md](CHAINS.md).
+Swap chains: **Base (default)**, Monad, Optimism, **Ethereum**, **Arbitrum**, Ink, Unichain, **BNB Chain** and **Avalanche**. Ethereum is also
+used by the wallet for Merkl claims. Bridge chains and which provider covers each are in [CHAINS.md](CHAINS.md).
 
 Base is the wallet library's default network. The Dojo, the faucet and the bridge's default stay on Monad.
 
@@ -136,12 +136,12 @@ single source of truth (`src/token-picker.js`).
 | Coinbase | CDP Swap API | Base | Server-side (`CDP_API_KEY_ID` / `CDP_API_KEY_SECRET`) |
 | Aerodrome | On-chain | Base | None |
 | Velodrome | On-chain | Optimism, Ink | None |
-| KyberSwap | Aggregator | Base, Monad, Optimism, Unichain, BNB Chain, Avalanche | None (a public client ID is set in `src/dex/adapters.js`) |
-| LI.FI | Aggregator | All 7 | None |
-| Velora | Aggregator (ex-ParaSwap) | Base, Optimism, Unichain, BNB Chain, Avalanche | None |
-| 1inch | Aggregator | Base, Monad, Optimism, Unichain, BNB Chain, Avalanche | Server-side (`ONEINCH_API_KEY`) |
+| KyberSwap | Aggregator | Base, Monad, Optimism, Ethereum, Arbitrum, Unichain, BNB Chain, Avalanche | None (a public client ID is set in `src/dex/adapters.js`) |
+| LI.FI | Aggregator | All 9 | None |
+| Velora | Aggregator (ex-ParaSwap) | Base, Optimism, Ethereum, Arbitrum, Unichain, BNB Chain, Avalanche | None |
+| 1inch | Aggregator | Base, Monad, Optimism, Ethereum, Arbitrum, Unichain, BNB Chain, Avalanche | Server-side (`ONEINCH_API_KEY`) |
 | 1inch Fusion | Gasless intent swaps | Base, Optimism, Monad, Unichain | Server-side (same 1inch key) |
-| 0x | Aggregator, called through our server | All 7 | Server-side (`ZEROX_API_KEY`) |
+| 0x | Aggregator, called through our server | All 9 | Server-side (`ZEROX_API_KEY`) |
 | Zerion | Aggregator | Base, Optimism, Ink, Unichain | Server-side (`ZERION_API_KEY`) |
 
 On **Monad** the sources are LI.FI, KyberSwap, 1inch, Fusion and 0x. A source that does not route on a chain shows

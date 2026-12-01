@@ -29,7 +29,8 @@ test("the panel follows the wallet's chain when the app supports it, otherwise s
   assert.equal(pickChain("monad"), "monad");
   assert.equal(pickChain(null), FALLBACK_CHAIN);
   assert.equal(pickChain(undefined), "base");
-  assert.equal(pickChain("ethereum"), "base"); // a chain the app has no swap setup for
+  assert.equal(pickChain("ethereum"), "ethereum"); // a swap chain since 2026-12-01
+  assert.equal(pickChain("polygon"), "base"); // a chain the app has no swap setup for
 });
 
 const noSleep = async () => {};
