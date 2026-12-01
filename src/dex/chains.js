@@ -293,7 +293,21 @@ export const CHAINS = {
     chainId: 56,
     native: 'BNB',
     color: '#f0b90b',
-    rpcs: ['https://bsc-rpc.publicnode.com', 'https://bsc-dataseed.bnbchain.org', 'https://bsc.drpc.org'],
+    // Checked 2026-12-01 (chain id, block height, eth_call, eth_estimateGas, CORS from bushido-dapp.onrender.com).
+    // Left out: llamarpc, onfinality and nodies (no answer), meowrpc (refuses eth_call).
+    rpcs: [
+      'https://bsc-rpc.publicnode.com',
+      'https://bsc-dataseed.bnbchain.org',
+      'https://bsc-mainnet.public.blastapi.io',
+      'https://bsc-dataseed.binance.org',
+      'https://bsc-dataseed1.defibit.io',
+      'https://bsc-dataseed1.ninicoin.io',
+      'https://bsc-dataseed2.binance.org',
+      'https://bsc-dataseed3.binance.org',
+      'https://bsc-dataseed4.binance.org',
+      'https://1rpc.io/bnb',
+      'https://bsc.drpc.org',
+    ],
     explorer: 'https://bscscan.com',
     sources: ['lifi', 'kyberswap', 'velora', 'oneinch', 'zerox'], // quoted live; Zerion and Uniswap left off until verified
     kyberName: 'bsc',

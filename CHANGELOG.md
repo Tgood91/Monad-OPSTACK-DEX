@@ -3,6 +3,40 @@
 One short entry per merged pull request, newest first. Each says **what** changed
 and **the logic behind it**. Full detail, tests and caveats are on the linked PR.
 
+## Monad swaps through the Bushido router (once the owner approves the aggregators)
+
+- On Monad, KyberSwap and LI.FI swaps can go through the owner's BushidoMonadRouter
+  `0x7779995984A2B01bac368c4Ee5142eBE39605973` (`BUSHIDO_ROUTERS.monad`, `ROUTED_AGGREGATORS.monad`). Velora does
+  not support Monad.
+- That router differs from the Base/BNB one: its swap entry is `executeExternalSwap` (same arguments) and it has no
+  `effectiveFeeBps`, so the app works the fee out as the contract does: `baseFeeBps` (30) less the virtue discount
+  from the registry's `getVirtueScore` (`monadFeeBps`).
+- LI.FI's Monad contract is `0x026F252016A7C47CDEf1F05a3Fc9E20C92a49C37` (from a live LI.FI quote), not the diamond
+  address used on other chains.
+- **Inactive until the owner approves the two aggregators on the router** (`setRouterApproval(aggregator, true)` from
+  `0xBA39…b111`). Until then the router reports them as not approved and Monad swaps go direct, as today.
+- Checked live by simulation, with the two approvals set only inside the simulation (eth_call state override):
+  MON -> USDC and USDC -> WMON through the router, for both sources, simulate cleanly.
+- Not verified: a real Monad swap through the router (needs the owner's approvals first).
+
+## BNB Chain swaps through the Bushido router too
+
+- On BNB Chain, KyberSwap, LI.FI and Velora swaps now go through the router as on Base
+  (`src/dex/bushido-router.js`: `BUSHIDO_ROUTERS.bsc`, `ROUTED_AGGREGATORS.bsc`). Same flow, fee and fallbacks.
+- The BNB Chain router is at the same address, `0x99977791B2634b669967CeDe05D213fe555b3546`: deployed 2026-12-01 with
+  the Base CREATE2 salt and byte-identical implementation (`0xecdD838b…8ee0`) and virtue registry
+  (`0x36dA6719…4186`), all verified on BscScan. Owner `0xBA39…b111`, treasury `0xd001…1745`, 0.30%.
+- The three aggregators have the same addresses on BNB Chain (code checked on-chain) and are approved on the router.
+  The Base Odos address (empty on BNB Chain) was switched off on the router by the owner.
+- Checked live through the app's own adapter code: BNB -> USDT and USDT -> CAKE quote through the router for all
+  three sources, and the router calls simulate cleanly (USDT allowance simulated with a state override).
+- Not verified: a real BNB Chain swap through the live site. BNB output stays direct, as ETH output does on Base.
+- More BNB Chain RPCs to fall back on (`src/dex/chains.js`, `src/bridge.js`, `server/stargate.js`), eleven in all.
+  Each was checked on 2026-12-01 for chain id, block height, `eth_call`, `eth_estimateGas` and CORS from
+  bushido-dapp.onrender.com. Left out: binance.llamarpc.com, bsc.api.onfinality.io and bsc-pokt.nodies.app
+  (no answer), and bsc.meowrpc.com (refuses `eth_call`). `bsc.drpc.org` was rate-limited during the check;
+  it is kept last.
+
 ## Base swaps through the Bushido router (0x999777…)
 
 - On Base, KyberSwap, LI.FI and Velora swaps now go through the owner's router

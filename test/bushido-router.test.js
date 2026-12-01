@@ -23,7 +23,19 @@ test("routingBlocker: only Base, only the three routed sources, never native out
   assert.equal(routingBlocker("base", "velora", ETH, USDC), null);
   assert.equal(routingBlocker("base", "lifi", USDC, ETH), "native output not routed");
   assert.equal(routingBlocker("base", "zerox", USDC, ETH.address && { ...USDC }), "source not routed");
-  assert.equal(routingBlocker("monad", "velora", ETH, USDC), "no router on this chain");
+  assert.equal(routingBlocker("avalanche", "velora", ETH, USDC), "no router on this chain");
+});
+
+test("routingBlocker: BNB Chain uses the same router and the same three sources", () => {
+  const BNB = { symbol: "BNB", address: "0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c", decimals: 18, isNative: true };
+  const USDT = { symbol: "USDT", address: "0x55d398326f99059fF775485246999027B3197955", decimals: 18 };
+  assert.equal(BUSHIDO_ROUTERS.bsc, BUSHIDO_ROUTERS.base);
+  for (const s of ["kyberswap", "lifi", "velora"]) {
+    assert.equal(ROUTED_AGGREGATORS.bsc[s], ROUTED_AGGREGATORS.base[s]);
+    assert.equal(routingBlocker("bsc", s, BNB, USDT), null);
+  }
+  assert.equal(routingBlocker("bsc", "oneinch", BNB, USDT), "source not routed");
+  assert.equal(routingBlocker("bsc", "velora", USDT, BNB), "native output not routed");
 });
 
 test("splitFee matches the contract (floor) and minOutFor applies slippage", () => {
@@ -171,4 +183,34 @@ test("withBushido: no wallet connected quotes directly and reads nothing", async
   );
   assert.equal(q.bushido, undefined);
   assert.equal(read, false);
+});
+
+test("Monad: BushidoMonadRouter fee math and executeExternalSwap encoding", async () => {
+  const { monadFeeBps, MONAD_ROUTER_ABI } = await import("../src/dex/bushido-router.js");
+  assert.equal(monadFeeBps(30, 0n), 30);
+  assert.equal(monadFeeBps(30, 50n), 15);
+  assert.equal(monadFeeBps(30, 250n), 0); // score is capped at 100
+  const MON = { symbol: "MON", address: "0x3bd359C1119dA7Da1D913D1C4D2B7c461115433A", decimals: 18, isNative: true };
+  const MUSDC = { symbol: "USDC", address: "0x754704Bc059F8C67012fEd69BC8A327a5aafb603", decimals: 6 };
+  assert.equal(routingBlocker("monad", "kyberswap", MON, MUSDC), null);
+  assert.equal(routingBlocker("monad", "velora", MON, MUSDC), "source not routed");
+  const tx = wrapForRouter({
+    chainKey: "monad",
+    source: "lifi",
+    built: { to: ROUTED_AGGREGATORS.monad.lifi, data: "0x1234", value: 997n },
+    tokenIn: MON,
+    tokenOut: MUSDC,
+    amountIn: 1000n,
+    net: 997n,
+    minOut: 5n,
+    user: USER,
+    now: 0,
+  });
+  assert.equal(tx.to, BUSHIDO_ROUTERS.monad);
+  assert.equal(tx.value, 1000n);
+  const d = new ethers.Interface(MONAD_ROUTER_ABI).parseTransaction({ data: tx.data, value: tx.value });
+  assert.equal(d.name, "executeExternalSwap");
+  assert.equal(d.args[0], ROUTED_AGGREGATORS.monad.lifi);
+  assert.equal(d.args[1], ethers.ZeroAddress);
+  assert.equal(d.args[3], 1000n);
 });

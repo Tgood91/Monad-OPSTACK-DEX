@@ -60,7 +60,7 @@ const RPCS = {
   10: ["https://optimism-rpc.publicnode.com", "https://mainnet.optimism.io"],
   42161: ["https://arbitrum-rpc.publicnode.com", "https://arb1.arbitrum.io/rpc"],
   43114: ["https://avalanche-c-chain-rpc.publicnode.com", "https://api.avax.network/ext/bc/C/rpc"],
-  56: ["https://bsc-rpc.publicnode.com", "https://bsc-dataseed.binance.org"],
+  56: ["https://bsc-rpc.publicnode.com", "https://bsc-dataseed.bnbchain.org", "https://bsc-mainnet.public.blastapi.io", "https://bsc-dataseed.binance.org", "https://bsc-dataseed1.defibit.io", "https://bsc-dataseed1.ninicoin.io", "https://bsc-dataseed2.binance.org", "https://bsc-dataseed3.binance.org", "https://bsc-dataseed4.binance.org", "https://1rpc.io/bnb", "https://bsc.drpc.org"],
 };
 
 const STARGATE_ABI = [
