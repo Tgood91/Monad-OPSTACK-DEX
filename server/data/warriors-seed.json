@@ -1,0 +1,10 @@
+{
+  "note": "Warriors registered before the roster existed, read from WarriorInitiated logs of 0xafa3dd46746e39a89d411260d93e7514ab99b96e on Monad (Etherscan v2 getLogs, chainid 143) on 2026-12-02. The live list adds anything newer when ETHERSCAN_API_KEY is set.",
+  "contract": "0xafa3dd46746e39a89d411260d93e7514ab99b96e",
+  "scannedTo": 127200000,
+  "warriors": [
+    { "address": "0x00ea354571962afdd7e82af6ac07797206838bef", "block": 118928239 },
+    { "address": "0xba397faae1d5fe10c0356f2e585bef34577ab111", "block": 120050188 },
+    { "address": "0xd0013e8944008cda7ca8e81b3acc0f9438871745", "block": 125195721 }
+  ]
+}

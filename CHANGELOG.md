@@ -3,6 +3,30 @@
 One short entry per merged pull request, newest first. Each says **what** changed
 and **the logic behind it**. Full detail, tests and caveats are on the linked PR.
 
+## Warriors: helmet portraits and a roster of everyone in the Dojo
+
+- **Portraits** (`src/dojo/warrior-art.js`): each warrior is drawn as a kabuto (samurai helmet) from its wallet
+  address and its on-chain numbers. The address picks the lacquer colour and the crest. The level adds gold studs
+  (1–12), reputation raises the crest, honor sets the mood-ring colour, and the growth stage's kanji sits on the
+  front plate. The portrait replaces the app icon on the "Your Dojo" card.
+- **Warriors of the Dojo** (`src/WarriorsRoster.jsx`, Bushido tab, under the Dojo card): every registered warrior,
+  ranked by level, then honor, reputation and join date. Your own warrior is outlined. Tap a helmet for its rank,
+  stage, level, honor, reputation, achievements, mood and days in the Dojo, plus an explorer link. Read-only.
+- **`GET /api/warriors`** (`server/warriors.js`): Monad's public RPCs refuse log ranges over about 100 blocks and
+  the Dojo spans millions, so the list is a seed file (`server/data/warriors-seed.json`, the three warriors read
+  from the `WarriorInitiated` logs on 2026-12-02) plus newer warriors from Etherscan's v2 logs API (chain 143) when
+  `ETHERSCAN_API_KEY` is set in the server environment. Each warrior's numbers are read live with
+  `warriors(address)`. The list is cached for two minutes, and a list where every read failed is not cached.
+  Without the key, or if Etherscan errors, the roster shows the seed and says so. `/api/health` reports
+  `keys.etherscan`.
+- **Why:** the owner asked for a UI for the warriors. Until now a warrior was a level and two bars, and no one could
+  see the other warriors.
+- Tested: 362 of 362 tests (11 new: the art, the ranking, the seed, the Etherscan path, the fallbacks and the
+  cache), the format check and the build. Run live against Monad, the endpoint reads all three warriors (level 1,
+  honor 72, reputation 50). With a key, the live logs list the same three.
+- Not verified: the roster in a browser (the check was stopped part-way), and on Render (needs
+  `ETHERSCAN_API_KEY` in the environment for the live path).
+
 ## Dojo Pass on Base (0.0005 ETH), next to the Monad pass
 
 - **New contract:** a second Dojo Pass on Base, `0x9969524fd59A13317b6d43b14CC315A6A6C8b25e`. It is the same

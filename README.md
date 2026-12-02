@@ -258,7 +258,10 @@ found. Only `honor` can ever change on-chain.
 
 - A **garden** (late 1800s Japan): torii gate, arched bridge, koi pond, stone lantern, maple and a dojo hall, drawn
   as inline SVG (`src/DojoPond.jsx`).
-- Your **warrior**: level, mood and the vitality and focus meters read from the chain.
+- Your **warrior**: a helmet portrait drawn from your address and its numbers, plus level, mood and the vitality and
+  focus meters read from the chain.
+- **Warriors of the Dojo**, under the card: every registered warrior as a helmet, ranked, tap one for its numbers
+  (`GET /api/warriors`; with `ETHERSCAN_API_KEY` set it finds new warriors live, otherwise it lists the saved seed).
 - A **rank**: Deshi → Samurai → Rōnin → Sensei → Meijin. The live contract cannot change stats, so rank is
   *calculated* in the app from the warrior's level, days in the dojo and the bow streak (`src/dojo/growth.js`).
   Nothing is written on-chain.
@@ -378,6 +381,7 @@ in one.
 | `AGENT_PAY_TO`, `AGENT_PRICE_USDC`, `AGENT_PUBLIC_URL`, `AGENT_ID` | The Bushido-Trades agent (Agent tab, `/api/agent/job`): where payments go (default: the fee wallet), the price per job (default 0.01 USDC), its public URL, and its ERC-8004 id once registered. |
 | `X402_SETTLER_KEY`, `X402_FACILITATOR_URL` | Optional: a separate burner to pay the Base gas for agent payments instead of the faucet burner, or an outside x402 facilitator. With `CDP_API_KEY_ID`/`SECRET` set, Coinbase's facilitator is used instead. |
 | `FAUCET_DRIP_MON`, `FAUCET_COOLDOWN_HOURS`, `FAUCET_DAILY_CAP`, `FAUCET_RESERVE_MON`, `FAUCET_DISABLED` | Faucet tuning (defaults: 0.5 MON, 4 hours, 100 claims/day, 0.1 MON reserve). |
+| `ETHERSCAN_API_KEY` | Optional: finds new warriors for the Warriors roster through Etherscan's v2 logs API (Monad, chain 143). Without it the roster lists the saved seed. |
 | `PERKS_SECRET`, `PERK_QUOTE_MULTIPLIER` | Pass-perk token secret and the allowance multiplier (default 3). |
 | `RESEND_API_KEY`, `ALERT_EMAIL_TO`, `ALERT_EMAIL_FROM` | Emails high-severity errors. Without them errors are still logged and shown. |
 | `ANDROID_CERT_SHA256`, `ANDROID_PACKAGE_NAME` | Serve `/.well-known/assetlinks.json` for the [Android app](https://github.com/Tgood91/Bushido-dApp-android). |

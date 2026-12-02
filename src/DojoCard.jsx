@@ -16,6 +16,7 @@ import {
 } from './dojo/dojo-core.js';
 import { bow, bowedToday, growthStage, isLowGas, liveStreak, loadBow, saveBow } from './dojo/growth.js';
 import DojoPond from './DojoPond.jsx';
+import { warriorSvg } from './dojo/warrior-art.js';
 import { loadPerk, unlockPerks } from './perks-client.js';
 import { runDojoTx } from './dojo/dojo-tx.js';
 import { retryOnce } from './utils/retry.js';
@@ -276,10 +277,18 @@ export default function DojoCard({ trader }) {
           )}
           {v.pet.registered ? (
             <div className="flex gap-4 items-center">
-              <img
-                src="/Bushido-dApp/icons/icon-192.png"
-                alt="Your warrior"
-                className={`w-20 h-20 rounded-2xl ring-4 ${MOOD_RING[v.pet.mood] || 'ring-white/20'}`}
+              <div
+                role="img"
+                aria-label={`Your warrior, ${stage.name}`}
+                className={`w-20 h-20 shrink-0 rounded-2xl ring-4 overflow-hidden ${MOOD_RING[v.pet.mood] || 'ring-white/20'}`}
+                dangerouslySetInnerHTML={{
+                  __html: warriorSvg(trader, {
+                    level: data.warrior.level,
+                    honor: data.warrior.vitality,
+                    reputation: data.warrior.focus,
+                    stageKanji: stage.kanji,
+                  }),
+                }}
               />
               <div className="flex-1 min-w-0">
                 <div className="flex items-baseline justify-between">

@@ -7,6 +7,7 @@ import { TrendingUp, Zap, Target, AlertCircle, CheckCircle, ChevronRight } from 
 
 import { VirtueCompass, SwapPanel, OperationsPanel } from './BushidoPanels.jsx';
 import DojoCard from './DojoCard.jsx';
+import WarriorsRoster from './WarriorsRoster.jsx';
 
 const API = ''; // same-origin
 
@@ -66,6 +67,7 @@ const BushidoTradingDashboard = ({ trader }) => {
       </div>
 
       <DojoCard trader={trader} />
+      <WarriorsRoster trader={trader} />
       <VirtueCompass virtues={virtues} />
       <SwapPanel />
 
