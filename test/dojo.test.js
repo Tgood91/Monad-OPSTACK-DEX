@@ -13,6 +13,8 @@ import {
   dojoView,
   dojoTx,
   loadDojo,
+  loadBasePass,
+  dojoChainFor,
   ethCall,
 } from "../src/dojo/dojo-core.js";
 import { runDojoTx } from "../src/dojo/dojo-tx.js";
@@ -115,14 +117,63 @@ test("loadDojo reads the pass, the fee and the warrior in one go (fake RPC)", as
     const { to, data: d } = params[0];
     seen.push(d.slice(0, 10));
     const sel = d.slice(0, 10);
-    const result = sel === SEL.passHolder ? "0x" + w(1) : sel === SEL.passFee ? "0x" + w(10n ** 15n) : WARRIOR_HEX;
+    const onBase = to.toLowerCase() === DOJO.basePass.address.toLowerCase();
+    const result =
+      sel === SEL.passHolder
+        ? "0x" + w(onBase ? 0 : 1)
+        : sel === SEL.passFee
+          ? "0x" + w(onBase ? 5n * 10n ** 14n : 10n ** 15n)
+          : WARRIOR_HEX;
     return { json: async () => ({ result }) };
   };
   const got = await loadDojo("0xBA397fAae1D5Fe10C0356f2e585bef34577ab111", { fetchImpl });
   assert.equal(got.hasPass, true);
   assert.equal(got.fee, 10n ** 15n);
   assert.equal(got.warrior.level, 1);
-  assert.deepEqual(seen.sort(), [SEL.passFee, SEL.passHolder, SEL.warriors].sort());
+  assert.equal(got.hasBasePass, false);
+  assert.equal(got.baseFee, 5n * 10n ** 14n);
+  assert.deepEqual(seen.sort(), [SEL.passFee, SEL.passHolder, SEL.warriors, SEL.passFee, SEL.passHolder].sort());
+});
+
+test("Base being down never breaks the card: Monad still loads, Base is simply not offered", async () => {
+  const fetchImpl = async (url, init) => {
+    if (url === "base-down") throw new Error("down");
+    const sel = JSON.parse(init.body).params[0].data.slice(0, 10);
+    const result = sel === SEL.passHolder ? "0x" + w(0) : sel === SEL.passFee ? "0x" + w(10n ** 15n) : WARRIOR_HEX;
+    return { json: async () => ({ result }) };
+  };
+  const got = await loadDojo("0xBA397fAae1D5Fe10C0356f2e585bef34577ab111", { fetchImpl, baseRpcs: ["base-down"] });
+  assert.equal(got.hasPass, false);
+  assert.equal(got.baseFee, null);
+  assert.deepEqual(
+    await loadBasePass("0xBA397fAae1D5Fe10C0356f2e585bef34577ab111", { fetchImpl, rpcs: ["base-down"] }),
+    {
+      hasBasePass: false,
+      baseFee: null,
+    },
+  );
+  const v = dojoView({ connected: true, data: { ...got, warrior: decodeWarrior(WARRIOR_HEX) }, nowSec: NOW });
+  assert.equal(v.pass.action.id, "pass");
+  assert.equal(v.pass.altAction, null);
+});
+
+test("the Base pass: offered in ETH next to Monad, counts as a pass, and runs on Base", () => {
+  const offer = dojoView({ connected: true, data: data({ hasPass: false, baseFee: 5n * 10n ** 14n }), nowSec: NOW });
+  assert.equal(offer.pass.has, false);
+  assert.deepEqual(offer.pass.altAction, { id: "passBase", label: "Or get it on Base · 0.0005 ETH" });
+  const holder = dojoView({ connected: true, data: data({ hasPass: false, hasBasePass: true }), nowSec: NOW });
+  assert.equal(holder.pass.has, true);
+  assert.equal(holder.pass.badge, "Dojo Pass ✓ (Base)");
+  assert.equal(dojoView({ connected: true, data: data({ hasBasePass: true }), nowSec: NOW }).pass.badge, "Dojo Pass ✓");
+  assert.deepEqual(dojoTx("passBase", 10n ** 15n, 5n * 10n ** 14n), {
+    to: DOJO.basePass.address,
+    data: SEL.purchasePass,
+    value: 5n * 10n ** 14n,
+  });
+  assert.throws(() => dojoTx("passBase", 10n ** 15n, null), /not loaded/);
+  assert.deepEqual(dojoChainFor("passBase"), { chainId: 8453, name: "Base" });
+  assert.deepEqual(dojoChainFor("pass"), { chainId: 143, name: "Monad" });
+  assert.deepEqual(dojoChainFor("enter"), { chainId: 143, name: "Monad" });
 });
 
 test("ethCall falls back to the next RPC and then reports a clear error", async () => {
@@ -207,6 +258,8 @@ test("a failed dry-run or a wallet that will not switch sends nothing", async ()
   const stuck = deps({ getChainId: async () => 8453 });
   await assert.rejects(runDojoTx(stuck.d), /did not switch to Monad/);
   assert.equal(stuck.calls.includes("send"), false);
+  const stuckOnMonad = deps({ getChainId: async () => 143, chainId: 8453, chainName: "Base" });
+  await assert.rejects(runDojoTx(stuckOnMonad.d), /did not switch to Base/);
 });
 
 import { loadFaucet, claimFaucet } from "../src/dojo/dojo-core.js";

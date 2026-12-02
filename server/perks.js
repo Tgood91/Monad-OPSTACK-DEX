@@ -1,6 +1,6 @@
 // Dojo Pass perks, verified. The server must be able to trust "this visitor holds a pass", so:
 //   1. The wallet signs ONE plain message (no transaction, no gas) saying it wants pass perks.
-//   2. The server recovers the signer, checks the pass on Monad itself, and issues a signed token (HMAC).
+//   2. The server recovers the signer, checks the pass itself (Monad, then the Base copy), and issues a signed token (HMAC).
 //   3. The token lasts 7 days and is sent back as the `x-perk-token` header; it can't be forged or moved to
 //      another wallet's claim. Perk today: a larger quote allowance (PERK_QUOTE_MULTIPLIER, default 3).
 // The token is NOT the key to funds: it only raises a request limit. Losing it costs nothing.
@@ -14,6 +14,11 @@ import { MONAD } from "./faucet.js";
 
 export const PASS = "0x2647faf3aaa708d0b9a110744790e1f637fcca53";
 export const PASS_HOLDER_SEL = "0x89f5ffc7";
+// The same BushidoDojoGate on Base (verified on Basescan). A pass on either chain earns the perks.
+export const BASE_PASS = {
+  address: "0x9969524fd59A13317b6d43b14CC315A6A6C8b25e",
+  rpcs: ["https://mainnet.base.org", "https://base-rpc.publicnode.com", "https://base.drpc.org"],
+};
 export const TOKEN_TTL_MS = 7 * 24 * 3600 * 1000;
 export const CLAIM_MAX_AGE_MS = 5 * 60 * 1000;
 export const QUOTE_MULTIPLIER_DEFAULT = 3;
@@ -46,8 +51,8 @@ export function readToken(token, secret, now = Date.now()) {
   }
 }
 
-/** Does this wallet hold a Dojo Pass? Asks Monad's own RPC (never the visitor). */
-export async function holdsPass(address, { fetchImpl = fetch, rpcs = MONAD.rpcs } = {}) {
+/** Does this wallet hold a Dojo Pass on one chain? Asks our own RPCs (never the visitor). Defaults to Monad. */
+export async function holdsPass(address, { fetchImpl = fetch, rpcs = MONAD.rpcs, pass = PASS, chainName = "Monad" } = {}) {
   let last = "rpc";
   for (const url of rpcs) {
     try {
@@ -58,7 +63,7 @@ export async function holdsPass(address, { fetchImpl = fetch, rpcs = MONAD.rpcs 
           jsonrpc: "2.0",
           id: 1,
           method: "eth_call",
-          params: [{ to: PASS, data: PASS_HOLDER_SEL + address.toLowerCase().replace(/^0x/, "").padStart(64, "0") }, "latest"],
+          params: [{ to: pass, data: PASS_HOLDER_SEL + address.toLowerCase().replace(/^0x/, "").padStart(64, "0") }, "latest"],
         }),
       });
       const j = await r.json();
@@ -68,10 +73,27 @@ export async function holdsPass(address, { fetchImpl = fetch, rpcs = MONAD.rpcs 
       last = String(e.message || e).slice(0, 60);
     }
   }
-  throw new Error(`could not check the pass on Monad (${last})`);
+  throw new Error(`could not check the pass on ${chainName} (${last})`);
 }
 
-export function createPerks({ env = process.env, now = () => Date.now(), secret, hasPass = holdsPass } = {}) {
+/** A pass on Monad or on Base. A Base outage never blocks a Monad holder; a Monad outage is reported only if Base says no. */
+export async function holdsAnyPass(address, { fetchImpl = fetch, rpcs = MONAD.rpcs, baseRpcs = BASE_PASS.rpcs } = {}) {
+  let monadError = null;
+  try {
+    if (await holdsPass(address, { fetchImpl, rpcs })) return true;
+  } catch (e) {
+    monadError = e;
+  }
+  try {
+    if (await holdsPass(address, { fetchImpl, rpcs: baseRpcs, pass: BASE_PASS.address, chainName: "Base" })) return true;
+  } catch {
+    /* Base unreachable: fall through */
+  }
+  if (monadError) throw monadError;
+  return false;
+}
+
+export function createPerks({ env = process.env, now = () => Date.now(), secret, hasPass = holdsAnyPass } = {}) {
   const key = secret || (env.PERKS_SECRET || "").trim() || crypto.randomBytes(32).toString("hex");
   const m = Number(env.PERK_QUOTE_MULTIPLIER);
   const multiplier = Number.isFinite(m) && m >= 1 && m <= 20 ? m : QUOTE_MULTIPLIER_DEFAULT;

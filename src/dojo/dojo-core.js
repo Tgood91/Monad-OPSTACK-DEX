@@ -1,4 +1,5 @@
-// Dojo: the three contracts on Monad mainnet (deployed by 0x00EA…, see CHANGELOG), read-only helpers.
+// Dojo: the three contracts on Monad mainnet (deployed by 0x00EA…, see CHANGELOG), plus a second Dojo Pass on
+// Base (same BushidoDojoGate source, verified on Basescan), read-only helpers.
 // No wallet and no library needed here: plain JSON-RPC reads plus small decoders, all unit-tested.
 //
 // The source of all three is public and verified on Sourcify (a "perfect" match):
@@ -6,6 +7,7 @@
 //
 //   Dojo Pass  (BushidoDojoGate) purchasePass() payable (fee, default 0.001 MON, forwarded to the
 //              treasury). Holding a pass is a yes/no flag per wallet (hasDojoPass / isPractitioner).
+//              The Base copy (DOJO.basePass) sells the same pass for ETH; a pass on either chain counts.
 //   Warrior    (BushidoProtocol) enterDojo() registers ONE warrior per wallet (no pass needed). It stores
 //              createdAt, lastActivity, level (1), honor (72), reputation (50), achievements (0), active.
 //              Only the owner can change honor (adjustHonor), so the app shows it, it does not grow it.
@@ -22,7 +24,18 @@ export const DOJO = {
   pass: '0x2647faf3aaa708d0b9a110744790e1f637fcca53',
   warrior: '0xafa3dd46746e39a89d411260d93e7514ab99b96e',
   honor: '0x46d5f4924f833cd4054a36eaefa3beca6cd92a7e',
+  // Same BushidoDojoGate source, deployed on Base; owner and treasury 0xBA39…ab111, fee 0.0005 ETH at launch.
+  basePass: {
+    chainId: 8453,
+    address: '0x9969524fd59A13317b6d43b14CC315A6A6C8b25e',
+    rpcs: ['https://mainnet.base.org', 'https://base-rpc.publicnode.com', 'https://base.drpc.org'],
+    explorer: 'https://basescan.org',
+  },
 };
+
+/** Which chain a card button runs on, and the name shown while switching. */
+export const dojoChainFor = (actionId) =>
+  actionId === 'passBase' ? { chainId: DOJO.basePass.chainId, name: 'Base' } : { chainId: DOJO.chainId, name: 'Monad' };
 
 // Function selectors. purchasePass / enterDojo / warriors are keccak names (checked in tests);
 // passHolder and passFee are the contract's own public getters (name not published).
@@ -81,6 +94,7 @@ export function dojoView({ connected, loading, error, data, faucet, nowSec = Mat
   if (loading) return { kind: 'loading', message: 'Reading your Dojo from Monad…' };
   if (error) return { kind: 'error', message: "Can't reach Monad right now. This is usually brief." };
   const w = data.warrior;
+  const hasAnyPass = Boolean(data.hasPass || data.hasBasePass);
   // Free MON, once every 4 hours per wallet (the server decides: see server/faucet.js).
   const offer =
     faucet && faucet.enabled && faucet.eligible
@@ -97,12 +111,15 @@ export function dojoView({ connected, loading, error, data, faucet, nowSec = Mat
   return {
     kind: 'ready',
     faucet: offer,
-    pass: data.hasPass
-      ? { has: true, badge: 'Dojo Pass ✓' }
+    pass: hasAnyPass
+      ? { has: true, badge: data.hasPass ? 'Dojo Pass ✓' : 'Dojo Pass ✓ (Base)' }
       : {
           has: false,
           badge: 'No Dojo Pass',
           action: { id: 'pass', label: `Get your Dojo Pass · ${fmtMon(data.fee)} MON` },
+          // Offered only when Base answered with its fee; the pass on either chain is the same pass.
+          altAction:
+            data.baseFee != null ? { id: 'passBase', label: `Or get it on Base · ${fmtMon(data.baseFee)} ETH` } : null,
         },
     pet:
       w && w.registered
@@ -141,14 +158,29 @@ export async function ethCall(to, data, { fetchImpl = fetch, rpcs = DOJO.rpcs } 
   throw new Error(`Monad is not answering (${String(last?.message || last).slice(0, 60)})`);
 }
 
-/** Read everything the card needs for one wallet. */
+/** The Base pass: { hasBasePass, baseFee }, or nulls if Base doesn't answer (the card then offers Monad only). */
+export async function loadBasePass(address, { fetchImpl = fetch, rpcs = DOJO.basePass.rpcs } = {}) {
+  const o = { fetchImpl, rpcs };
+  try {
+    const [holder, fee] = await Promise.all([
+      ethCall(DOJO.basePass.address, SEL.passHolder + padAddr(address), o),
+      ethCall(DOJO.basePass.address, SEL.passFee, o),
+    ]);
+    return { hasBasePass: decodeBool(holder), baseFee: decodeUint(fee) };
+  } catch {
+    return { hasBasePass: false, baseFee: null };
+  }
+}
+
+/** Read everything the card needs for one wallet. Monad must answer; Base is optional. */
 export async function loadDojo(address, opts = {}) {
-  const [holder, fee, warrior] = await Promise.all([
+  const [holder, fee, warrior, base] = await Promise.all([
     ethCall(DOJO.pass, SEL.passHolder + padAddr(address), opts),
     ethCall(DOJO.pass, SEL.passFee, opts),
     ethCall(DOJO.warrior, SEL.warriors + padAddr(address), opts),
+    loadBasePass(address, { fetchImpl: opts.fetchImpl, rpcs: opts.baseRpcs }),
   ]);
-  return { hasPass: decodeBool(holder), fee: decodeUint(fee), warrior: decodeWarrior(warrior) };
+  return { hasPass: decodeBool(holder), fee: decodeUint(fee), warrior: decodeWarrior(warrior), ...base };
 }
 
 /** MON balance (wei) for the gas nudge. Null if Monad doesn't answer: the card then simply shows no warning. */
@@ -169,9 +201,13 @@ export async function loadMonBalance(address, { fetchImpl = fetch, rpcs = DOJO.r
   return null;
 }
 
-/** Transaction for a card button. The pass sends its fee as the value. */
-export function dojoTx(actionId, fee) {
+/** Transaction for a card button. The pass sends its fee as the value (MON on Monad, ETH on Base). */
+export function dojoTx(actionId, fee, baseFee) {
   if (actionId === 'pass') return { to: DOJO.pass, data: SEL.purchasePass, value: fee };
+  if (actionId === 'passBase') {
+    if (baseFee == null) throw new Error('The Base pass price is not loaded yet. Try again in a moment.');
+    return { to: DOJO.basePass.address, data: SEL.purchasePass, value: baseFee };
+  }
   if (actionId === 'enter') return { to: DOJO.warrior, data: SEL.enterDojo, value: 0n };
   throw new Error('unknown action');
 }
