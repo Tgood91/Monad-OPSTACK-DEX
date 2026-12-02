@@ -494,7 +494,7 @@ app.post("/api/ops/log", async (req, res) => {
 });
 app.get("/api/ops/log", (_req, res) => res.json({ entries: recentOps(50), email: opsConfigured() }));
 
-// ---- Bushido trading dashboard (virtue scores + Seykota signals) ----
+// ---- Bushido trading dashboard (virtue scores + Seykota / Druckenmiller / Ronin signals) ----
 // GET /api/bushido/virtues?trader=0x… — 7-virtue scores (0-1 scale)
 app.get("/api/bushido/virtues", async (req, res) => {
   try {
@@ -533,8 +533,11 @@ app.get("/api/bushido/dashboard", async (req, res) => {
     const trader = String(req.query.trader || "");
     if (!/^0x[0-9a-fA-F]{40}$/.test(trader)) return res.status(400).json({ error: "bad trader" });
     let feeds = {};
-    try { feeds = { "ETH-USD": await getEthCloses() }; } catch { /* signal falls back to WAIT */ }
-    res.json(await dashboardData(trader, feeds));
+    let market = null;
+    const [closes, m] = await Promise.allSettled([getEthCloses(), getMarket()]);
+    if (closes.status === "fulfilled") feeds = { "ETH-USD": closes.value }; // else signals fall back to WAIT
+    if (m.status === "fulfilled") market = m.value; // else Druckenmiller shows "regime unavailable"
+    res.json(await dashboardData(trader, feeds, market));
   } catch (e) {
     res.status(502).json({ error: String(e.message).slice(0, 200) });
   }
