@@ -1,5 +1,5 @@
 // BushidoTradingDashboard — wired to live backend.
-// Fetches 7-virtue scores + Seykota signals from /api/bushido/*.
+// Fetches 7-virtue scores + strategy signals (Seykota, Druckenmiller, Ronin) from /api/bushido/*.
 // Falls back to neutral display while loading.
 
 import React, { useState, useEffect } from 'react';
@@ -125,6 +125,7 @@ const BushidoTradingDashboard = ({ trader }) => {
             <TrendingUp size={16} />
             <span className="font-medium">{active.name} — latest signal</span>
           </div>
+          {active.description && <div className="text-xs opacity-50 mb-2">{active.description}</div>}
           <div className="text-sm opacity-80">{active.lastSignal}</div>
           {typeof active.confidence === 'number' && active.confidence > 0 && (
             <div className="text-sm mt-1">Confidence: <span className="tabular-nums font-medium">{(active.confidence * 100).toFixed(0)}%</span></div>
