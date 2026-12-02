@@ -53,6 +53,7 @@ import { createZeroxProxy, zeroxKey } from "./zerox.js";
 import { assetLinksHandler } from "./assetlinks.js";
 import { createLimiter, proxyInfo } from "./limits.js";
 import { createPerks } from "./perks.js";
+import { createWarriors } from "./warriors.js";
 import { disabledSources, switchesMiddleware } from "./switches.js";
 import { createFaucet, faucetRoutes } from "./faucet.js";
 import { zerionQuote, zerionSupported } from "./zerion.js";
@@ -113,6 +114,7 @@ app.use(
 // ---- per-IP rate limits: quote lookups get their own, larger bucket (server/limits.js) ----
 // Verified Dojo Pass holders get a larger quote allowance (server/perks.js).
 const perks = createPerks();
+const warriorsRoster = createWarriors();
 app.use("/api", createLimiter({ perkMultiplier: (req) => (perks.fromReq(req) ? perks.multiplier : 1) }));
 // ---- DISABLED_SOURCES kill switch for provider routes (server/switches.js) ----
 app.use("/api", switchesMiddleware());
@@ -134,6 +136,7 @@ function serverKeys() {
     agentPayments: agent.enabled,
     zerox: Boolean(zeroxKey()),
     faucet: faucet.enabled,
+    etherscan: Boolean(process.env.ETHERSCAN_API_KEY?.trim()), // live Warriors roster (server/warriors.js)
   };
 }
 
@@ -554,6 +557,7 @@ app.post("/api/intel/ask", async (req, res) => {
 // The browser uses @1inch/fusion-sdk with url = <origin>/api/fusion; the user's wallet signs the order.
 app.get("/api/zerox/quote", createZeroxProxy());
 app.get("/api/perks/status", perks.routes.status);
+app.get("/api/warriors", warriorsRoster.route);
 app.post("/api/perks/claim", perks.routes.claim);
 app.get("/api/faucet/status", faucetHandlers.status);
 app.post("/api/faucet/claim", faucetHandlers.claim);

@@ -94,6 +94,8 @@ Recipes: [dex-skills/dex-chain-config](dex-skills/dex-chain-config/SKILL.md), [d
 - Monad charges gas by gas limit (gas used equals gas limit), so do not read a "used = limit" transaction as out-of-gas.
 - The Dojo contracts are verified on Sourcify and Monadscan, and the Base Dojo Pass (`0x9969…b25e`) on Basescan.
   The Warrior's meters are `honor` and `reputation` on-chain, though the card labels them "Vitality" and "Focus".
+- Monad's public RPCs refuse `eth_getLogs` over ~100 blocks, so Dojo-wide lists (the Warriors roster) come from
+  Etherscan v2 (`ETHERSCAN_API_KEY`, server only) on top of a seed file, never from scanning the RPC.
 - A Dojo Pass fee is in wei: `setPassFee(5)` is 5 wei, not 5 MON. Pass `5000000000000000000` for 5 MON.
 - `.claude/skills/` holds vendored 1inch skills locked by `skills-lock.json`: do not hand-edit them.
 
