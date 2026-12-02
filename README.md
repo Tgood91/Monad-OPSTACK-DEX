@@ -450,7 +450,7 @@ The server (`server/index.js`) exposes these under `/api`. Provider calls are pr
 | Aori | `GET /api/aori/tokens`, `POST /api/aori/quote`, `POST /api/aori/sign-data`, `POST /api/aori/swap`, `GET /api/aori/status` |
 | Swap quotes | `POST /api/uniswap/quote`, `POST /api/uniswap/swap`, `POST /api/oneinch/quote`, `POST /api/oneinch/swap`, `GET /api/zerox/quote`, `POST /api/zerion/quote`, `POST /api/coinbase/swap-quote`, `GET /api/coinbase/prices`, `/api/fusion/*` |
 | Rewards | `GET /api/merkl/rewards`, `GET /api/merkl/claim-data`, `GET /api/merkl/opportunities` |
-| Bushido | `GET /api/bushido/virtues`, `GET /api/bushido/strategies`, `POST /api/bushido/signal`, `GET /api/bushido/dashboard` |
+| Bushido | `GET /api/bushido/virtues`, `GET /api/bushido/strategies`, `POST /api/bushido/signal` (`{ strategy?: seykota | druckenmiller | ronin, prices?, trader? }`), `GET /api/bushido/dashboard` |
 | Intel | `POST /api/intel/ask` |
 | Agent | `GET /api/agent/job` (profile, price, status), `POST /api/agent/job` (x402-paid job: `{ sell, buy, amount, taker }` or `{ asset: "ETH", amountUsd }`), `GET /.well-known/agent-card.json` (A2A card), `POST /a2a` (A2A JSON-RPC `message/send`), `POST /mcp` (MCP, Streamable HTTP), `GET /.well-known/agent-registration.json` (ERC-8004 file) |
 | Market regime | `GET /api/macro` (five markets from Coinbase, GeckoTerminal as backup; used by the Agent and `/macro.html`) |

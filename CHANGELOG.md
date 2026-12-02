@@ -20,9 +20,14 @@ and **the logic behind it**. Full detail, tests and caveats are on the linked PR
   `gateChecked: false` (same rule as Seykota; no invented score decides it).
 - `GET /api/bushido/dashboard` now also passes `getMarket()` (cached 5 minutes, already warmed at startup); either
   feed failing leaves its strategies on WAIT. The strategy detail card shows each strategy's one-line description.
+- `POST /api/bushido/signal` takes an optional `strategy` (`seykota` default, `ronin`, `druckenmiller`) and answers
+  `{ strategy, signal }`. Seykota and Ronin need `prices`; Druckenmiller needs none (it reads the server's regime).
+  An unknown strategy is a 400 that lists the valid ones. Old callers (no `strategy`) get Seykota as before, now
+  with a `strategy` field beside `signal`. One dispatcher, `strategySignal`, serves this route and the dashboard.
 - `server/bushido.js` and `test/bushido-intel.test.js` added to the Prettier lists (the test file was restyled).
-- Not verified: the live page on a phone (not deployed from here); the Ronin thresholds are not backtested; the
-  `/api/bushido/signal` endpoint and the Agent job still use Seykota only.
+- Checked against a local server: all three strategies, the unknown-strategy 400 and the missing-prices 400 (the
+  Druckenmiller call read live Coinbase data). Not verified: the live page on a phone (not deployed from here); the
+  Ronin thresholds are not backtested; the Agent job still uses Seykota only.
 
 ## Warriors: helmet portraits and a roster of everyone in the Dojo
 

@@ -101,3 +101,19 @@ test("dashboardData: all three strategies carry a signal (registry not set -> un
   assert.match(by.druckenmiller.lastSignal, /^LONG — RISK-ON/);
   assert.match(by.ronin.lastSignal, /^SELL — overbought/); // a straight-line rally is stretched
 });
+
+// ---- strategySignal: the dispatcher behind POST /api/bushido/signal ----
+import { strategySignal, STRATEGY_IDS } from "../server/bushido.js";
+
+test("strategySignal: routes each id to its strategy; unknown id -> null", () => {
+  assert.deepEqual(STRATEGY_IDS, ["seykota", "druckenmiller", "ronin"]);
+  assert.equal(strategySignal("seykota", { prices: rising }, strong).signal, "HOLD_LONG");
+  assert.equal(
+    strategySignal("druckenmiller", { market: { regime: "RISK-OFF", regimeScore: -4, marketsAvailable: 5 } }, null)
+      .signal,
+    "SHORT",
+  );
+  assert.equal(strategySignal("ronin", { prices: flatThen([2950, 2900, 2850, 2800]) }, null).signal, "BUY");
+  assert.equal(strategySignal("druckenmiller", {}, null).signal, "WAIT");
+  assert.equal(strategySignal("nope", { prices: rising }, null), null);
+});

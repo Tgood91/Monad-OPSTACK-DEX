@@ -256,6 +256,20 @@ export function roninSignal(prices, virtueScores) {
   return { signal: "WAIT", confidence: 0, detail: `no stretch to fade (${stats})`, gateChecked };
 }
 
+/** Strategy ids served by strategySignal (and POST /api/bushido/signal). */
+export const STRATEGY_IDS = STRATEGIES.map((s) => s.id);
+
+/**
+ * One strategy's signal. inputs: { prices?: number[], market?: regime from getMarket() }.
+ * Seykota and Ronin read prices; Druckenmiller reads the market regime. Unknown id -> null.
+ */
+export function strategySignal(id, { prices = [], market = null } = {}, virtueScores = null) {
+  if (id === "seykota") return seykotaSignal(prices, virtueScores);
+  if (id === "druckenmiller") return druckenmillerSignal(market, virtueScores);
+  if (id === "ronin") return roninSignal(prices, virtueScores);
+  return null;
+}
+
 /**
  * Full dashboard payload: virtues + strategies with live signals.
  * priceFeeds: { [symbol]: number[] } — price history per pair.
@@ -266,14 +280,7 @@ export async function dashboardData(trader, priceFeeds = {}, market = null) {
   const strategies = listStrategies().map((s) => {
     // Use first available feed for signal; default WAIT
     const feed = Object.values(priceFeeds)[0];
-    const sig =
-      s.id === "seykota"
-        ? seykotaSignal(feed || [], scores)
-        : s.id === "druckenmiller"
-          ? druckenmillerSignal(market, scores)
-          : s.id === "ronin"
-            ? roninSignal(feed || [], scores)
-            : { signal: "WAIT", confidence: 0 };
+    const sig = strategySignal(s.id, { prices: feed || [], market }, scores);
     return {
       ...s,
       status: sig.gated ? "gated" : sig.signal === "WAIT" ? "waiting" : "active",

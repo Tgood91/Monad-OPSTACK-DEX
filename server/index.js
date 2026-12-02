@@ -45,7 +45,8 @@ import {
   getVirtueScores,
   virtueMeta,
   listStrategies,
-  seykotaSignal,
+  strategySignal,
+  STRATEGY_IDS,
   dashboardData,
 } from "./bushido.js";
 import { logOps, recentOps, opsConfigured } from "./ops.js";
@@ -512,16 +513,27 @@ app.get("/api/bushido/strategies", (_req, res) => {
   res.json({ strategies: listStrategies() });
 });
 
-// POST /api/bushido/signal — { prices: number[], trader? } -> Seykota signal
+// POST /api/bushido/signal — { strategy?, prices?, trader? } -> that strategy's signal
+//   strategy: "seykota" (default), "ronin" (both need prices: number[], oldest -> newest)
+//             or "druckenmiller" (no prices; reads the server's five-market regime).
 app.post("/api/bushido/signal", async (req, res) => {
   try {
     const { prices, trader } = req.body || {};
-    if (!Array.isArray(prices) || prices.length < 5) return res.status(400).json({ error: "need price history" });
+    const strategy = String(req.body?.strategy || "seykota").toLowerCase();
+    if (!STRATEGY_IDS.includes(strategy)) {
+      return res.status(400).json({ error: `unknown strategy (one of: ${STRATEGY_IDS.join(", ")})` });
+    }
+    const needsPrices = strategy !== "druckenmiller";
+    if (needsPrices && (!Array.isArray(prices) || prices.length < 5)) {
+      return res.status(400).json({ error: "need price history" });
+    }
     let scores = null;
     if (trader && /^0x[0-9a-fA-F]{40}$/.test(trader)) {
       ({ scores } = await getVirtueScores(trader));
     }
-    res.json({ signal: seykotaSignal(prices.map(Number), scores) });
+    const market = needsPrices ? null : await getMarket().catch(() => null); // null -> "regime unavailable"
+    const signal = strategySignal(strategy, { prices: needsPrices ? prices.map(Number) : [], market }, scores);
+    res.json({ strategy, signal });
   } catch (e) {
     res.status(502).json({ error: String(e.message).slice(0, 200) });
   }
