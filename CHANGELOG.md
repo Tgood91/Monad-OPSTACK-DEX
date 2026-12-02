@@ -3,6 +3,26 @@
 One short entry per merged pull request, newest first. Each says **what** changed
 and **the logic behind it**. Full detail, tests and caveats are on the linked PR.
 
+## Dojo Pass on Base (0.0005 ETH), next to the Monad pass
+
+- **New contract:** a second Dojo Pass on Base, `0x9969524fd59A13317b6d43b14CC315A6A6C8b25e`. It is the same
+  `BushidoDojoGate` source as the Monad pass (compiled from the Sourcify files and checked against the Monad bytecode
+  first), verified on Basescan. Owner and treasury are `0xBA39…ab111`, so every sale goes straight to the treasury.
+  The fee is 0.0005 ETH. The deploy burner set the fee, then handed over ownership, so it controls nothing.
+- **Dojo card:** it reads the pass on both chains. Without a pass, it offers the Monad pass in MON and, under it,
+  **"Or get it on Base · 0.0005 ETH"**. The button switches the wallet to Base, dry-runs, then asks for a signature,
+  the same steps as the Monad buttons. A pass on either chain counts ("Dojo Pass ✓ (Base)"). The footer links the
+  Base pass on Basescan.
+- **Pass perks** (`server/perks.js`): the server now checks Monad, then Base. A Base outage never blocks a Monad
+  holder, and a Monad outage is only reported if Base also says no.
+- **Base is optional.** If Base doesn't answer, the card loads from Monad as before and simply doesn't offer Base.
+- **Why:** the owner wanted the pass on sale on Base for ETH, Base being the app's main chain. The pass is a
+  yes/no flag, so a second contract on Base sells the same thing; nothing on Monad changed.
+- Tested: 351 of 351 tests (new ones for the Base reads, the offer, the transaction, the chain switch and the
+  two-chain perks check), the build, and the new code run live against Monad and Base (the owner reads as a holder,
+  an empty wallet does not). A simulated `purchasePass` at 0.0005 ETH passes, and at 0.0004 ETH it is refused.
+- Not verified: a real purchase of the Base pass (no ETH was spent).
+
 ## Ethereum and Arbitrum swaps, and 166 more coins across eight chains
 
 - **New swap chains: Ethereum (1) and Arbitrum (42161)** in `src/dex/chains.js`, with wallet networks in

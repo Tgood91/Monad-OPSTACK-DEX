@@ -4,7 +4,16 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { CHAINS } from './dex/chains.js';
 import { reportOps } from './bushido-gate.js';
-import { DOJO, claimFaucet, dojoTx, dojoView, loadDojo, loadFaucet, loadMonBalance } from './dojo/dojo-core.js';
+import {
+  DOJO,
+  claimFaucet,
+  dojoChainFor,
+  dojoTx,
+  dojoView,
+  loadDojo,
+  loadFaucet,
+  loadMonBalance,
+} from './dojo/dojo-core.js';
 import { bow, bowedToday, growthStage, isLowGas, liveStreak, loadBow, saveBow } from './dojo/growth.js';
 import DojoPond from './DojoPond.jsx';
 import { loadPerk, unlockPerks } from './perks-client.js';
@@ -58,15 +67,20 @@ export default function DojoCard({ trader }) {
     try {
       const [web3, cfg] = await Promise.all([import('./utils/web3.js'), import('./config.js')]);
       if (!web3.isConnected()) throw new Error('Connect a wallet first');
-      const tx = dojoTx(id, data.fee);
+      const tx = dojoTx(id, data.fee, data.baseFee);
+      const chain = dojoChainFor(id);
       const say = {
-        switch: 'Switching your wallet to Monad…',
+        switch: `Switching your wallet to ${chain.name}…`,
         simulate: 'Checking it will succeed…',
-        sign: id === 'pass' ? 'Confirm the Dojo Pass in your wallet…' : 'Confirm entering the Dojo in your wallet…',
+        sign:
+          id === 'pass' || id === 'passBase'
+            ? 'Confirm the Dojo Pass in your wallet…'
+            : 'Confirm entering the Dojo in your wallet…',
         wait: 'Sent. Waiting for confirmation…',
       };
       const r = await runDojoTx({
-        chainId: DOJO.chainId,
+        chainId: chain.chainId,
+        chainName: chain.name,
         from: trader,
         tx,
         getChainId: async () => (await web3.getWalletEthersProvider().getNetwork()).chainId,
@@ -325,6 +339,11 @@ export default function DojoCard({ trader }) {
           {!v.pass.has && (
             <div className="mt-3">
               <Btn action={v.pass.action} secondary />
+              {v.pass.altAction && (
+                <div className="mt-2">
+                  <Btn action={v.pass.altAction} secondary />
+                </div>
+              )}
             </div>
           )}
         </>
@@ -349,6 +368,15 @@ export default function DojoCard({ trader }) {
           rel="noopener noreferrer"
         >
           Warrior
+        </a>
+        {' · '}
+        <a
+          className="underline text-sky-300"
+          href={`${DOJO.basePass.explorer}/address/${DOJO.basePass.address}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Pass on Base
         </a>
       </div>
     </div>

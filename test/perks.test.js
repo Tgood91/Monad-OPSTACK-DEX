@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ethers } from 'ethers';
-import { createPerks, makeToken, readToken, perksMessage, holdsPass, TOKEN_TTL_MS } from '../server/perks.js';
+import { createPerks, makeToken, readToken, perksMessage, holdsPass, holdsAnyPass, BASE_PASS, TOKEN_TTL_MS } from '../server/perks.js';
 import { createLimiter } from '../server/limits.js';
 import { perksMessage as clientMessage, loadPerk, savePerk, unlockPerks, installPerkHeader } from '../src/perks-client.js';
 
@@ -74,6 +74,24 @@ test('holdsPass reads the chain: yes, no, and RPC failure', async () => {
   assert.equal(await holdsPass(W.address, { fetchImpl: ans('0x' + '0'.repeat(63) + '1'), rpcs: ['a'] }), true);
   assert.equal(await holdsPass(W.address, { fetchImpl: ans('0x' + '0'.repeat(64)), rpcs: ['a'] }), false);
   await assert.rejects(holdsPass(W.address, { fetchImpl: async () => { throw new Error('down'); }, rpcs: ['a'] }), /could not check/);
+});
+test('holdsAnyPass: a pass on Monad or Base counts; outages fail safe', async () => {
+  const YES = '0x' + '0'.repeat(63) + '1', NO = '0x' + '0'.repeat(64);
+  // url 'm' is Monad, 'b' is Base; each map says what that chain answers (or 'down').
+  const chains = (m, b) => async (url, init) => {
+    const to = JSON.parse(init.body).params[0].to;
+    const ans = url === 'm' ? m : b;
+    if (ans === 'down') throw new Error('down');
+    if (url === 'b') assert.equal(to, BASE_PASS.address);
+    return { json: async () => ({ result: ans }) };
+  };
+  const ask = (m, b) => holdsAnyPass(W.address, { fetchImpl: chains(m, b), rpcs: ['m'], baseRpcs: ['b'] });
+  assert.equal(await ask(YES, 'down'), true); // Monad holder: Base never asked to matter
+  assert.equal(await ask(NO, YES), true); // Base holder
+  assert.equal(await ask(NO, NO), false);
+  assert.equal(await ask(NO, 'down'), false); // Monad says no, Base down: no
+  assert.equal(await ask('down', YES), true); // Monad down, Base says yes: yes
+  await assert.rejects(ask('down', NO), /could not check the pass on Monad/);
 });
 test('client: unlock stores the token for that wallet only; header is added to /api only', async () => {
   const mem = new Map();

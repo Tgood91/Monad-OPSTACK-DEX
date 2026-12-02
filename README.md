@@ -236,18 +236,19 @@ in a row, at least a minute apart (`server/bridge-health.js`).
 
 ## The Dojo (Monad)
 
-The **Your Dojo** card on the Bushido tab is built on three contracts on Monad mainnet (chain 143):
+The **Your Dojo** card on the Bushido tab is built on three contracts on Monad mainnet (chain 143), plus a second Dojo Pass on Base:
 
 | Contract | Address | Purpose |
 |---|---|---|
 | **Dojo Pass** (`BushidoDojoGate`) | `0x2647faf3aaa708d0b9a110744790e1f637fcca53` | `purchasePass()` for a small MON fee (0.001 MON), forwarded to the treasury. Holding a pass is a yes/no flag per wallet. The owner can grant or revoke a pass and change the fee. |
 | **Warrior** (`BushidoProtocol`) | `0xafa3dd46746e39a89d411260d93e7514ab99b96e` | `enterDojo()` registers **one warrior per wallet** (no pass needed). It stores `createdAt`, `lastActivity`, `level` (starts at 1), `honor` (72), `reputation` (50) and `achievements` (0). The only thing the contract lets anyone change afterwards is `honor`, and only the owner can (`adjustHonor`). |
+| **Dojo Pass on Base** (`BushidoDojoGate`, chain 8453) | `0x9969524fd59A13317b6d43b14CC315A6A6C8b25e` | The same pass sold on Base for **0.0005 ETH**, forwarded to the treasury. A pass on either chain counts on the card and for pass perks. Verified on Basescan. |
 | **Bushido Honor** (`BushidoVirtueRegistry`) | `0x46d5f4924f833cd4054a36eaefa3beca6cd92a7e` | ERC-721 virtue registry: per-trader virtue scores (`gi`, `yu`, `jin`, `rei`, `makoto`), trade records, honor tiers and badges. A "virtue controller" address can submit trades. Deployed; not used by the app yet. |
 
 **All three contracts' source is public and verified on Sourcify** (a "perfect" match with the deployed code), so you
 can read exactly what they do. Fetch a contract's files from
-`https://sourcify-api-monad.blockvision.org/files/143/<address>`. Monadscan does not list them as verified; that is a
-gap in Monadscan's database, not a sign anything is wrong.
+`https://sourcify-api-monad.blockvision.org/files/143/<address>`. Since 2026-12-02 they are also verified on Monadscan
+(the same source, resubmitted there).
 
 One naming caveat: the Warrior contract calls its two meters `honor` and `reputation`, but the card currently labels
 them "Vitality" and "Focus" (`STAT_LABELS` in `src/dojo/dojo-core.js`), which were guesses made before the source was

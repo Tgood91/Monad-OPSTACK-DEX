@@ -92,8 +92,9 @@ Recipes: [dex-skills/dex-chain-config](dex-skills/dex-chain-config/SKILL.md), [d
 - Render sits behind Cloudflare: **`TRUST_PROXY=3`** (Cloudflare, Render's edge, Render's proxy). Verify on
   `/api/health`: `proxy.yourIp` must be the visitor's own address, not an internal `10.x` one.
 - Monad charges gas by gas limit (gas used equals gas limit), so do not read a "used = limit" transaction as out-of-gas.
-- The Dojo contracts are verified on Sourcify (not on Monadscan): the Warrior's meters are `honor` and `reputation`
-  on-chain, though the card labels them "Vitality" and "Focus".
+- The Dojo contracts are verified on Sourcify and Monadscan, and the Base Dojo Pass (`0x9969…b25e`) on Basescan.
+  The Warrior's meters are `honor` and `reputation` on-chain, though the card labels them "Vitality" and "Focus".
+- A Dojo Pass fee is in wei: `setPassFee(5)` is 5 wei, not 5 MON. Pass `5000000000000000000` for 5 MON.
 - `.claude/skills/` holds vendored 1inch skills locked by `skills-lock.json`: do not hand-edit them.
 
 ## Known gaps (open, not forgotten)
