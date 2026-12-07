@@ -3,6 +3,32 @@
 One short entry per merged pull request, newest first. Each says **what** changed
 and **the logic behind it**. Full detail, tests and caveats are on the linked PR.
 
+## Strategies: Druckenmiller and Ronin join Seykota on the Bushido tab
+
+- **Druckenmiller — The Macro Tide** (`druckenmillerSignal`, `server/bushido.js`): reads the existing five-market
+  regime from `server/macro.js` (ETH, BTC, AERO, VIRTUAL, DEGEN vs their 26-day EMA). RISK-ON → LONG, RISK-OFF →
+  SHORT, NEUTRAL → WAIT ("no fat pitch"), UNAVAILABLE → WAIT. Confidence scales with how lopsided the vote is
+  (3 of 5 → 77%, 5 of 5 → 95%). Virtue gate: Yu ≥ 0.6 (conviction), Jin ≥ 0.5 (liquidity).
+  Why: Druckenmiller trades liquidity and only sizes up when the picture is clear; the regime already exists, so the
+  strategy reuses it instead of fetching anything new.
+- **Ronin — The Lone Contrarian** (`roninSignal`): mean reversion on the same hourly ETH closes as Seykota. BUY when
+  RSI(14) ≤ 30 and price is ≥ 1.5σ below its 20-period mean; SELL on the mirror image; otherwise WAIT ("no stretch
+  to fade", with the RSI and σ shown). Virtue gate: Gi ≥ 0.6, Rei ≥ 0.5 (fade trades are frequent, so fees matter).
+  Why: a masterless samurai does not follow the crowd. It is the counterweight to Seykota's trend following, so the
+  two often disagree on purpose.
+- Gates use one shared helper: applied only when every gated score is known, otherwise the signal runs and is marked
+  `gateChecked: false` (same rule as Seykota; no invented score decides it).
+- `GET /api/bushido/dashboard` now also passes `getMarket()` (cached 5 minutes, already warmed at startup); either
+  feed failing leaves its strategies on WAIT. The strategy detail card shows each strategy's one-line description.
+- `POST /api/bushido/signal` takes an optional `strategy` (`seykota` default, `ronin`, `druckenmiller`) and answers
+  `{ strategy, signal }`. Seykota and Ronin need `prices`; Druckenmiller needs none (it reads the server's regime).
+  An unknown strategy is a 400 that lists the valid ones. Old callers (no `strategy`) get Seykota as before, now
+  with a `strategy` field beside `signal`. One dispatcher, `strategySignal`, serves this route and the dashboard.
+- `server/bushido.js` and `test/bushido-intel.test.js` added to the Prettier lists (the test file was restyled).
+- Checked against a local server: all three strategies, the unknown-strategy 400 and the missing-prices 400 (the
+  Druckenmiller call read live Coinbase data). Not verified: the live page on a phone (not deployed from here); the
+  Ronin thresholds are not backtested; the Agent job still uses Seykota only.
+
 ## Warriors: helmet portraits and a roster of everyone in the Dojo
 
 - **Portraits** (`src/dojo/warrior-art.js`): each warrior is drawn as a kabuto (samurai helmet) from its wallet
