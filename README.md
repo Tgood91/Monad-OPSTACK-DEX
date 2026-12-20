@@ -36,7 +36,8 @@ burner pays the Base gas to collect Agent payments; the USDC goes from the payer
 14. [Notes and limits](#notes-and-limits)
 15. [Working on this repo](#working-on-this-repo)
 16. [Fee treasury](#fee-treasury)
-17. [License](#license)
+17. [Credits](#credits)
+18. [License](#license)
 
 ---
 
@@ -553,6 +554,14 @@ and infrastructure, ongoing development, and funding the future liquidity pools.
 
 The fee only applies when the winning quote routes through a fee-supporting source; sources with
 no integrator-fee mechanism collect nothing.
+
+## Credits
+
+Backdrop art: **Habit Forming** — from ["The Bushidō Test"](https://habitforming.substack.com/p/the-bushido-test)
+on the Habit Forming Substack podcast, examining the October 29, 2026 Toadgod wallet drain
+through the seven virtues of Bushidō. That episode was inspired by and adapted from
+**Errnsterr's** ([@errnsterr](https://x.com/errnsterr)) original 12-part research thread.
+Credit to both — thank you.
 
 ## License
 
