@@ -31,16 +31,17 @@ backend address doing the recording.
 
 ```bash
 git clone https://github.com/Tgood91/Monad-OPSTACK-DEX.git
-cd Monad-OPSTACK-DEX/dex-app/server
+cd Monad-OPSTACK-DEX
 ```
 
 ## Step 2 — Install dependencies
 
 ```bash
-npm install ethers solc @openzeppelin/contracts
+npm install
 ```
 
-Requires Node.js 20+.
+Requires Node.js 18+. The deployment dependencies are declared in the repository root
+`package.json`, so no `cd server` is needed.
 
 ## Step 3 — Fund your deployer
 
@@ -50,7 +51,7 @@ the contract is ~3,100 bytes).
 ## Step 4 — Run the deploy script
 
 ```bash
-node ../../deploy-virtuefeerouter.js
+npm run deploy:virtue-fee-router
 ```
 
 Answer the prompts as they appear:
