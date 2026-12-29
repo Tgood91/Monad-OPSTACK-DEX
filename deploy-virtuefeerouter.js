@@ -2,8 +2,8 @@
 // Prompts for everything — no hardcoded secrets.
 //
 // Usage:
-//   cd dex-app/server && npm install ethers solc @openzeppelin/contracts
-//   node ../../deploy-virtuefeerouter.js
+//   npm install
+//   npm run deploy:virtue-fee-router
 //
 // What it does:
 //   1. Compiles VirtueFeeRouter.sol (OpenZeppelin AccessControl)
@@ -49,12 +49,21 @@ const ask = (q, secret = false) =>
 const FILE = "VirtueFeeRouter.sol";
 const CONTRACT = "VirtueFeeRouter";
 
+if (process.argv.includes("--help") || process.argv.includes("-h")) {
+  console.log("Usage: npm run deploy:virtue-fee-router");
+  console.log("Requires Node.js 18+, repository dependencies, Base ETH for gas, and interactive input.");
+  process.exit(0);
+}
+
 async function main() {
   console.log("\n=== VirtueFeeRouter Deployment (Base) ===\n");
 
   // 1. Locate source
+  const scriptDir = path.dirname(new URL(import.meta.url).pathname);
   const guesses = [
     `${process.env.HOME}/workspace/user/files/${FILE}`,
+    path.join(scriptDir, "contracts", FILE),
+    path.join(process.cwd(), "contracts", FILE),
     `./${FILE}`,
     `../${FILE}`,
     `../../contracts/${FILE}`,
